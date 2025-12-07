@@ -12,6 +12,30 @@ import java.util.function.Function;
 
 /**
  * Builder for creating panels with typed choices.
+ * <p>
+ * Provides a fluent API for building panels with type-safe value handling.
+ * Panels convert custom values into Discord buttons and handle button interactions
+ * by deserializing the values back to their original types.
+ * <p>
+ * Example usage:
+ * <pre>{@code
+ * enum Difficulty { EASY, NORMAL, HARD }
+ *
+ * Panel<Difficulty> panel = panels.create("difficulty", ctx -> {
+ *     ctx.reply("Difficulty set to: " + ctx.value());
+ * })
+ * .codec(Difficulty::name, Difficulty::valueOf)
+ * .choice("Easy Mode", Difficulty.EASY)
+ * .choice("Normal Mode", Difficulty.NORMAL)
+ * .choice("Hard Mode", Difficulty.HARD)
+ * .build();
+ *
+ * // Or generate from enum automatically
+ * Panel<Difficulty> autoPanel = panels.create("difficulty", handler)
+ *     .codec(Difficulty::name, Difficulty::valueOf)
+ *     .fromEnum(Difficulty.class, d -> d.name().toLowerCase())
+ *     .build();
+ * }</pre>
  *
  * @param <T> the type of values in this panel
  */
@@ -25,6 +49,13 @@ public class PanelBuilder<T> {
     private Function<T, String> serializer = Object::toString;
     private Function<String, T> deserializer;
 
+    /**
+     * Create a new panel builder.
+     *
+     * @param buttons   the button registry to use
+     * @param handlerId the unique identifier for this panel's handler
+     * @param handler   the handler to invoke when a button is clicked
+     */
     public PanelBuilder(
             @NotNull Buttons buttons,
             @NotNull String handlerId,
@@ -36,7 +67,14 @@ public class PanelBuilder<T> {
     }
 
     /**
-     * Define how to serialize/deserialize values.
+     * Define how to serialize and deserialize values.
+     * <p>
+     * The serializer converts values to strings for encoding in component IDs.
+     * The deserializer converts those strings back to typed values when handling interactions.
+     *
+     * @param serializer   converts a value to a string for the component ID
+     * @param deserializer converts a string from the component ID back to a value
+     * @return this builder for chaining
      */
     @NotNull
     public PanelBuilder<T> codec(
@@ -49,7 +87,11 @@ public class PanelBuilder<T> {
     }
 
     /**
-     * Add a choice with default style.
+     * Add a choice with default style (SECONDARY).
+     *
+     * @param label the button label
+     * @param value the value associated with this choice
+     * @return this builder for chaining
      */
     @NotNull
     public PanelBuilder<T> choice(@NotNull String label, @NotNull T value) {
@@ -59,6 +101,11 @@ public class PanelBuilder<T> {
 
     /**
      * Add a choice with emoji.
+     *
+     * @param emoji the emoji to display on the button
+     * @param label the button label
+     * @param value the value associated with this choice
+     * @return this builder for chaining
      */
     @NotNull
     public PanelBuilder<T> choice(@NotNull String emoji, @NotNull String label, @NotNull T value) {
@@ -68,6 +115,12 @@ public class PanelBuilder<T> {
 
     /**
      * Add a choice with full customization.
+     *
+     * @param style the button style (PRIMARY, SECONDARY, SUCCESS, DANGER)
+     * @param emoji the emoji to display on the button
+     * @param label the button label
+     * @param value the value associated with this choice
+     * @return this builder for chaining
      */
     @NotNull
     public PanelBuilder<T> choice(
@@ -82,6 +135,9 @@ public class PanelBuilder<T> {
 
     /**
      * Add a pre-built choice.
+     *
+     * @param choice the choice to add
+     * @return this builder for chaining
      */
     @NotNull
     public PanelBuilder<T> choice(@NotNull Choice<T> choice) {
@@ -90,7 +146,11 @@ public class PanelBuilder<T> {
     }
 
     /**
-     * Generate choices from an enum.
+     * Generate choices from an enum automatically.
+     *
+     * @param enumClass   the enum class to generate choices from
+     * @param labelMapper function to convert enum values to button labels
+     * @return this builder for chaining
      */
     @NotNull
     @SuppressWarnings("unchecked")
@@ -106,7 +166,12 @@ public class PanelBuilder<T> {
     }
 
     /**
-     * Generate choices from an enum with emoji.
+     * Generate choices from an enum with emoji automatically.
+     *
+     * @param enumClass   the enum class to generate choices from
+     * @param emojiMapper function to convert enum values to emojis
+     * @param labelMapper function to convert enum values to button labels
+     * @return this builder for chaining
      */
     @NotNull
     @SuppressWarnings("unchecked")
@@ -124,6 +189,9 @@ public class PanelBuilder<T> {
 
     /**
      * Build and register the panel.
+     *
+     * @return the built panel ready to generate buttons
+     * @throws IllegalStateException if deserializer was not set via codec()
      */
     @NotNull
     public Panel<T> build() {

@@ -18,11 +18,18 @@ public class Selects {
     private final Map<String, HandlerEntry<?>> handlers = new ConcurrentHashMap<>();
 
     /**
+     * Constructs a new Selects instance.
+     */
+    public Selects() {
+    }
+
+    /**
      * Create a new select menu builder.
      *
      * @param id      unique identifier for this select menu
      * @param handler called when an option is selected
      * @param <T>     the type of values in this select menu
+     * @return a new SelectMenuBuilder instance
      */
     @NotNull
     public <T> SelectMenuBuilder<T> create(@NotNull String id, @NotNull Consumer<SelectContext<T>> handler) {
@@ -42,6 +49,8 @@ public class Selects {
 
     /**
      * Handle a select menu interaction event.
+     *
+     * @param event the select menu interaction event to handle
      */
     @SuppressWarnings("unchecked")
     public void handle(@NotNull StringSelectInteractionEvent event) {
@@ -63,6 +72,8 @@ public class Selects {
 
     /**
      * Get this registry as a JDA listener.
+     *
+     * @return a ListenerAdapter that handles select menu interaction events
      */
     @NotNull
     public ListenerAdapter asListener() {

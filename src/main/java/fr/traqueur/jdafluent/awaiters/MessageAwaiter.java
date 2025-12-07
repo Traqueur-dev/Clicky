@@ -14,12 +14,19 @@ public class MessageAwaiter extends Awaiter<MessageReceivedEvent, Message, Messa
 
     private boolean deleteResponse = false;
 
+    /**
+     * Create a new MessageAwaiter.
+     *
+     * @param awaiters the parent Awaiters instance
+     */
     public MessageAwaiter(@NotNull Awaiters awaiters) {
         super(awaiters);
     }
 
     /**
      * Delete the user's response message after processing.
+     *
+     * @return this MessageAwaiter for chaining
      */
     @NotNull
     public MessageAwaiter deleteResponse() {
@@ -29,6 +36,8 @@ public class MessageAwaiter extends Awaiter<MessageReceivedEvent, Message, Messa
 
     /**
      * Filter to only accept non-blank messages.
+     *
+     * @return this MessageAwaiter for chaining
      */
     @NotNull
     public MessageAwaiter nonBlank() {
@@ -37,6 +46,9 @@ public class MessageAwaiter extends Awaiter<MessageReceivedEvent, Message, Messa
 
     /**
      * Filter to only accept messages matching a pattern.
+     *
+     * @param regex the regular expression pattern to match
+     * @return this MessageAwaiter for chaining
      */
     @NotNull
     public MessageAwaiter matching(@NotNull String regex) {
@@ -45,6 +57,9 @@ public class MessageAwaiter extends Awaiter<MessageReceivedEvent, Message, Messa
 
     /**
      * Filter to only accept messages containing a substring.
+     *
+     * @param substring the substring to search for
+     * @return this MessageAwaiter for chaining
      */
     @NotNull
     public MessageAwaiter containing(@NotNull String substring) {

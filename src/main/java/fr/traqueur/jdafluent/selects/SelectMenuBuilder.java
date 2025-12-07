@@ -28,6 +28,13 @@ public class SelectMenuBuilder<T> {
     private Function<T, String> serializer = Object::toString;
     private Function<String, T> deserializer;
 
+    /**
+     * Creates a new select menu builder.
+     *
+     * @param selects the selects registry
+     * @param id the unique identifier for this select menu
+     * @param handler the handler called when options are selected
+     */
     public SelectMenuBuilder(
             @NotNull Selects selects,
             @NotNull String id,
@@ -40,6 +47,10 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Define how to serialize/deserialize values.
+     *
+     * @param serializer the function to convert values to strings
+     * @param deserializer the function to convert strings back to values
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> codec(
@@ -53,6 +64,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Set the placeholder text.
+     *
+     * @param placeholder the placeholder text to display
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> placeholder(@NotNull String placeholder) {
@@ -62,6 +76,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Set the minimum number of selections required.
+     *
+     * @param minValues the minimum selections required
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> minValues(int minValues) {
@@ -71,6 +88,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Set the maximum number of selections allowed.
+     *
+     * @param maxValues the maximum selections allowed
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> maxValues(int maxValues) {
@@ -80,6 +100,10 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Set both min and max values.
+     *
+     * @param min the minimum selections required
+     * @param max the maximum selections allowed
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> range(int min, int max) {
@@ -90,6 +114,8 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Allow multiple selections (sets max to number of options).
+     *
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> multiple() {
@@ -99,6 +125,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Set the menu as disabled.
+     *
+     * @param disabled true to disable the menu
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> disabled(boolean disabled) {
@@ -108,6 +137,10 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Add an option.
+     *
+     * @param label the display label for this option
+     * @param value the value associated with this option
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> option(@NotNull String label, @NotNull T value) {
@@ -117,6 +150,11 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Add an option with emoji.
+     *
+     * @param emoji the emoji to display
+     * @param label the display label for this option
+     * @param value the value associated with this option
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> option(@NotNull String emoji, @NotNull String label, @NotNull T value) {
@@ -126,6 +164,11 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Add an option with description.
+     *
+     * @param label the display label for this option
+     * @param description the description shown below the label
+     * @param value the value associated with this option
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> optionWithDescription(@NotNull String label, @NotNull String description, @NotNull T value) {
@@ -135,6 +178,12 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Add an option with emoji and description.
+     *
+     * @param emoji the emoji to display
+     * @param label the display label for this option
+     * @param description the description shown below the label
+     * @param value the value associated with this option
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> option(@NotNull String emoji, @NotNull String label, @NotNull String description, @NotNull T value) {
@@ -144,6 +193,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Add a pre-built option.
+     *
+     * @param option the pre-built option to add
+     * @return this builder for chaining
      */
     @NotNull
     public SelectMenuBuilder<T> option(@NotNull SelectOption<T> option) {
@@ -153,6 +205,10 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Generate options from an enum.
+     *
+     * @param enumClass the enum class to generate options from
+     * @param labelMapper the function to convert enum values to labels
+     * @return this builder for chaining
      */
     @NotNull
     @SuppressWarnings("unchecked")
@@ -169,6 +225,11 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Generate options from an enum with emoji.
+     *
+     * @param enumClass the enum class to generate options from
+     * @param emojiMapper the function to convert enum values to emojis
+     * @param labelMapper the function to convert enum values to labels
+     * @return this builder for chaining
      */
     @NotNull
     @SuppressWarnings("unchecked")
@@ -190,6 +251,9 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Build and register the select menu.
+     *
+     * @return the built select menu ready to be added to a message
+     * @throws IllegalStateException if no options were added or deserializer is not set
      */
     @NotNull
     public BuiltSelectMenu<T> build() {
@@ -210,6 +274,15 @@ public class SelectMenuBuilder<T> {
 
     /**
      * Represents a built select menu.
+     *
+     * @param <T> the type of values in this select menu
+     * @param id the unique identifier for this select menu
+     * @param placeholder the placeholder text shown when nothing is selected
+     * @param minValues the minimum number of selections required
+     * @param maxValues the maximum number of selections allowed
+     * @param disabled whether this select menu is disabled
+     * @param options the list of options in this select menu
+     * @param serializer the function to convert values to strings for component IDs
      */
     public record BuiltSelectMenu<T>(
             @NotNull String id,
@@ -223,6 +296,8 @@ public class SelectMenuBuilder<T> {
 
         /**
          * Build the JDA StringSelectMenu.
+         *
+         * @return the constructed JDA StringSelectMenu
          */
         @NotNull
         public StringSelectMenu toMenu() {

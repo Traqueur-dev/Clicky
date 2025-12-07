@@ -22,6 +22,13 @@ public class ModalBuilder {
 
     private String title;
 
+    /**
+     * Creates a new modal builder.
+     *
+     * @param modals the modals registry
+     * @param id the unique identifier for this modal
+     * @param handler the handler called when the modal is submitted
+     */
     public ModalBuilder(
             @NotNull Modals modals,
             @NotNull String id,
@@ -32,18 +39,39 @@ public class ModalBuilder {
         this.handler = handler;
     }
 
+    /**
+     * Set the modal title.
+     *
+     * @param title the title to display
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder title(@NotNull String title) {
         this.title = title;
         return this;
     }
 
+    /**
+     * Add a short text input field.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder shortText(@NotNull String fieldId, @NotNull String label) {
         fields.add(new FieldDefinition(TextInputBuilder.shortText(fieldId, label), null));
         return this;
     }
 
+    /**
+     * Add a short text input field with custom configuration.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param configurator the function to configure the text input builder
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder shortText(@NotNull String fieldId, @NotNull String label, @NotNull Consumer<TextInputBuilder> configurator) {
         TextInputBuilder builder = TextInputBuilder.shortText(fieldId, label);
@@ -52,12 +80,29 @@ public class ModalBuilder {
         return this;
     }
 
+    /**
+     * Add a short text input field with description.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param description the description for this field
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder shortText(@NotNull String fieldId, @NotNull String label, @Nullable String description) {
         fields.add(new FieldDefinition(TextInputBuilder.shortText(fieldId, label), description));
         return this;
     }
 
+    /**
+     * Add a short text input field with description and custom configuration.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param description the description for this field
+     * @param configurator the function to configure the text input builder
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder shortText(@NotNull String fieldId, @NotNull String label, @Nullable String description, @NotNull Consumer<TextInputBuilder> configurator) {
         TextInputBuilder builder = TextInputBuilder.shortText(fieldId, label);
@@ -66,12 +111,27 @@ public class ModalBuilder {
         return this;
     }
 
+    /**
+     * Add a paragraph text input field.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder paragraph(@NotNull String fieldId, @NotNull String label) {
         fields.add(new FieldDefinition(TextInputBuilder.paragraph(fieldId, label), null));
         return this;
     }
 
+    /**
+     * Add a paragraph text input field with custom configuration.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param configurator the function to configure the text input builder
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder paragraph(@NotNull String fieldId, @NotNull String label, @NotNull Consumer<TextInputBuilder> configurator) {
         TextInputBuilder builder = TextInputBuilder.paragraph(fieldId, label);
@@ -80,12 +140,29 @@ public class ModalBuilder {
         return this;
     }
 
+    /**
+     * Add a paragraph text input field with description.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param description the description for this field
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder paragraph(@NotNull String fieldId, @NotNull String label, @Nullable String description) {
         fields.add(new FieldDefinition(TextInputBuilder.paragraph(fieldId, label), description));
         return this;
     }
 
+    /**
+     * Add a paragraph text input field with description and custom configuration.
+     *
+     * @param fieldId the unique identifier for this field
+     * @param label the label displayed for this field
+     * @param description the description for this field
+     * @param configurator the function to configure the text input builder
+     * @return this builder for chaining
+     */
     @NotNull
     public ModalBuilder paragraph(@NotNull String fieldId, @NotNull String label, @Nullable String description, @NotNull Consumer<TextInputBuilder> configurator) {
         TextInputBuilder builder = TextInputBuilder.paragraph(fieldId, label);
@@ -94,6 +171,12 @@ public class ModalBuilder {
         return this;
     }
 
+    /**
+     * Build and register the modal.
+     *
+     * @return the built modal ready to be shown
+     * @throws IllegalStateException if title is not set or no fields are added
+     */
     @NotNull
     public BuiltModal build() {
         if (title == null) {
@@ -117,10 +200,16 @@ public class ModalBuilder {
 
     /**
      * Represents a built modal that can be shown.
+     *
+     * @param id the unique identifier for this modal
+     * @param title the title displayed on the modal
+     * @param fields the list of field definitions in this modal
      */
     public record BuiltModal(String id, String title, List<FieldDefinition> fields) {
         /**
          * Show this modal to the user.
+         *
+         * @param callback the callback to send the modal reply to
          */
         public void show(@NotNull IModalCallback callback) {
             callback.replyModal(toModal()).queue();
@@ -128,6 +217,8 @@ public class ModalBuilder {
 
         /**
          * Build the JDA Modal object.
+         *
+         * @return the constructed JDA Modal
          */
         @NotNull
         public Modal toModal() {

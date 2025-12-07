@@ -28,7 +28,18 @@ public class Buttons {
     });
 
     /**
+     * Creates a new Buttons registry with default settings.
+     */
+    public Buttons() {
+        // Default constructor
+    }
+
+    /**
      * Register a permanent handler with data support.
+     *
+     * @param baseId the base identifier for buttons created from this handler
+     * @param handler the handler to call with event and data
+     * @return a button factory for creating buttons with this handler
      */
     @NotNull
     public ButtonFactory register(@NotNull String baseId, @NotNull BiConsumer<ButtonInteractionEvent, ButtonData> handler) {
@@ -38,6 +49,10 @@ public class Buttons {
 
     /**
      * Register a permanent handler without data.
+     *
+     * @param baseId the base identifier for buttons created from this handler
+     * @param handler the handler to call with the event
+     * @return a button factory for creating buttons with this handler
      */
     @NotNull
     public ButtonFactory register(@NotNull String baseId, @NotNull Consumer<ButtonInteractionEvent> handler) {
@@ -46,6 +61,12 @@ public class Buttons {
 
     /**
      * Register a one-shot handler (removed after first click).
+     *
+     * @param style the button style
+     * @param label the button label
+     * @param timeout the duration before the button expires
+     * @param handler the handler to call when clicked
+     * @return the created button
      */
     @NotNull
     public Button oneShot(
@@ -68,6 +89,12 @@ public class Buttons {
 
     /**
      * Register a temporary handler (stays active until timeout, multi-click allowed).
+     *
+     * @param style the button style
+     * @param label the button label
+     * @param timeout the duration before the button expires
+     * @param handler the handler to call when clicked
+     * @return the created button
      */
     @NotNull
     public Button temporary(
@@ -86,6 +113,9 @@ public class Buttons {
 
     /**
      * Create a group of linked buttons (one click invalidates all).
+     *
+     * @param timeout the duration before the buttons expire
+     * @return a new one-shot group
      */
     @NotNull
     public OneShotGroup group(@NotNull Duration timeout) {
@@ -94,6 +124,10 @@ public class Buttons {
 
     /**
      * Internal: register a temporary handler by ID.
+     *
+     * @param id the button identifier
+     * @param handler the handler to call when clicked
+     * @param timeout the duration before the button expires
      */
     void registerTemporary(@NotNull String id, @NotNull Consumer<ButtonInteractionEvent> handler, @NotNull Duration timeout) {
         handlers.put(id, new Handler((event, data) -> handler.accept(event), Instant.now().plus(timeout)));
@@ -102,6 +136,8 @@ public class Buttons {
 
     /**
      * Internal: remove multiple handlers.
+     *
+     * @param ids the collection of handler identifiers to remove
      */
     void removeAll(@NotNull Collection<String> ids) {
         ids.forEach(handlers::remove);
@@ -109,6 +145,8 @@ public class Buttons {
 
     /**
      * Handle a button interaction event.
+     *
+     * @param event the button interaction event to handle
      */
     public void handle(@NotNull ButtonInteractionEvent event) {
         String buttonId = event.getComponentId();
@@ -135,6 +173,8 @@ public class Buttons {
 
     /**
      * Get this registry as a JDA listener.
+     *
+     * @return a listener adapter that handles button interactions
      */
     @NotNull
     public ListenerAdapter asListener() {

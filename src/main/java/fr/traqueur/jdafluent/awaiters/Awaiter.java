@@ -22,21 +22,55 @@ import java.util.function.Predicate;
  */
 public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R, S>> {
 
+    /**
+     * The awaiters factory containing JDA and scheduler.
+     */
     protected final Awaiters awaiters;
 
+    /**
+     * The user to filter events from, or null for any user.
+     */
     protected User fromUser;
+
+    /**
+     * The channel to filter events in, or null for any channel.
+     */
     protected MessageChannel inChannel;
+
+    /**
+     * The timeout duration before the awaiter expires.
+     */
     protected Duration timeout = Duration.ofMinutes(1);
+
+    /**
+     * Additional filter predicate for results.
+     */
     protected Predicate<R> filter = r -> true;
+
+    /**
+     * Handler called when a matching event is received.
+     */
     protected Consumer<R> onResponse;
+
+    /**
+     * Handler called when the timeout is reached.
+     */
     protected Runnable onTimeout;
 
+    /**
+     * Creates a new awaiter.
+     *
+     * @param awaiters the awaiters factory
+     */
     protected Awaiter(@NotNull Awaiters awaiters) {
         this.awaiters = awaiters;
     }
 
     /**
      * Only accept events from this user.
+     *
+     * @param user the user to filter events from
+     * @return this awaiter for chaining
      */
     @NotNull
     public S from(@NotNull User user) {
@@ -46,6 +80,9 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Only accept events in this channel.
+     *
+     * @param channel the channel to filter events in
+     * @return this awaiter for chaining
      */
     @NotNull
     public S inChannel(@NotNull MessageChannel channel) {
@@ -55,6 +92,9 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Set the timeout duration.
+     *
+     * @param timeout the timeout duration
+     * @return this awaiter for chaining
      */
     @NotNull
     public S timeout(@NotNull Duration timeout) {
@@ -64,6 +104,9 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Additional filter for results.
+     *
+     * @param filter the filter predicate to apply
+     * @return this awaiter for chaining
      */
     @NotNull
     public S filter(@NotNull Predicate<R> filter) {
@@ -73,6 +116,9 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Handler when a matching event is received.
+     *
+     * @param handler the handler to call with the result
+     * @return this awaiter for chaining
      */
     @NotNull
     public S onResponse(@NotNull Consumer<R> handler) {
@@ -82,6 +128,9 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Handler when timeout is reached.
+     *
+     * @param handler the handler to call on timeout
+     * @return this awaiter for chaining
      */
     @NotNull
     public S onTimeout(@NotNull Runnable handler) {
@@ -113,36 +162,52 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Return this as the self type for fluent chaining.
+     *
+     * @return this awaiter cast to the self type
      */
     @NotNull
     protected abstract S self();
 
     /**
      * Get the event class to listen for.
+     *
+     * @return the event class
      */
     @NotNull
     protected abstract Class<E> getEventClass();
 
     /**
      * Extract the user from the event (for filtering).
+     *
+     * @param event the event to extract from
+     * @return the user, or null if not applicable
      */
     @Nullable
     protected abstract User extractUser(@NotNull E event);
 
     /**
      * Extract the channel from the event (for filtering).
+     *
+     * @param event the event to extract from
+     * @return the channel, or null if not applicable
      */
     @Nullable
     protected abstract MessageChannel extractChannel(@NotNull E event);
 
     /**
      * Extract the result from the event.
+     *
+     * @param event the event to extract from
+     * @return the extracted result
      */
     @NotNull
     protected abstract R extractResult(@NotNull E event);
 
     /**
      * Check if the event should be ignored (e.g., bot messages).
+     *
+     * @param event the event to check
+     * @return true if the event should be ignored
      */
     protected boolean shouldIgnore(@NotNull E event) {
         return false;
@@ -151,6 +216,8 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
     /**
      * Called after a successful match, before the handler.
      * Can be used for cleanup like deleting messages.
+     *
+     * @param event the matched event
      */
     protected void onMatch(@NotNull E event) {
         // Default: do nothing

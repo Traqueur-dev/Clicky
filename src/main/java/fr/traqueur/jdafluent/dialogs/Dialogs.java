@@ -18,12 +18,22 @@ public class Dialogs {
 
     private final Buttons buttons;
 
+    /**
+     * Creates a new Dialogs factory.
+     *
+     * @param buttons the button registry to use for creating dialog buttons
+     */
     public Dialogs(@NotNull Buttons buttons) {
         this.buttons = buttons;
     }
 
     /**
      * Simple yes/no confirmation.
+     *
+     * @param confirmLabel the label for the confirm button
+     * @param timeout the duration before buttons expire
+     * @param onConfirm the handler called when confirmed
+     * @return an action row containing the confirmation buttons
      */
     @NotNull
     public ActionRow confirm(
@@ -40,6 +50,12 @@ public class Dialogs {
 
     /**
      * Confirmation with custom cancel message.
+     *
+     * @param confirmLabel the label for the confirm button
+     * @param cancelLabel the label for the cancel button
+     * @param timeout the duration before buttons expire
+     * @param onConfirm the handler called when confirmed
+     * @return an action row containing the confirmation buttons
      */
     @NotNull
     public ActionRow confirm(
@@ -57,6 +73,13 @@ public class Dialogs {
 
     /**
      * Confirmation with custom handlers for both actions.
+     *
+     * @param confirmLabel the label for the confirm button
+     * @param cancelLabel the label for the cancel button
+     * @param timeout the duration before buttons expire
+     * @param onConfirm the handler called when confirmed
+     * @param onCancel the handler called when cancelled
+     * @return an action row containing the confirmation buttons
      */
     @NotNull
     public ActionRow confirm(
@@ -75,6 +98,11 @@ public class Dialogs {
 
     /**
      * Dangerous action with double confirmation.
+     *
+     * @param actionLabel the label for the dangerous action
+     * @param timeout the duration before buttons expire
+     * @param onConfirm the handler called when finally confirmed
+     * @return an action row containing the danger confirmation buttons
      */
     @NotNull
     public ActionRow dangerConfirm(
@@ -96,6 +124,12 @@ public class Dialogs {
 
     /**
      * Dangerous action with custom warning message.
+     *
+     * @param actionLabel the label for the dangerous action
+     * @param warningMessage the warning message shown on second confirmation
+     * @param timeout the duration before buttons expire
+     * @param onConfirm the handler called when finally confirmed
+     * @return an action row containing the danger confirmation buttons
      */
     @NotNull
     public ActionRow dangerConfirm(
@@ -125,6 +159,12 @@ public class Dialogs {
 
     /**
      * Multiple typed choices.
+     *
+     * @param <T> the type of values in the choices
+     * @param timeout the duration before buttons expire
+     * @param onChoice the handler called with the selected value
+     * @param choices the available choices
+     * @return an action row containing the choice buttons
      */
     @NotNull
     @SafeVarargs
@@ -146,6 +186,12 @@ public class Dialogs {
 
     /**
      * Multiple typed choices with access to event.
+     *
+     * @param <T> the type of values in the choices
+     * @param timeout the duration before buttons expire
+     * @param onChoice the handler called with the event and selected value
+     * @param choices the available choices
+     * @return an action row containing the choice buttons
      */
     @NotNull
     @SafeVarargs
@@ -166,9 +212,17 @@ public class Dialogs {
 
     /**
      * Functional interface for choice handlers with event access.
+     *
+     * @param <T> the type of values in the choices
      */
     @FunctionalInterface
     public interface ChoiceHandler<T> {
+        /**
+         * Accepts a choice with the interaction event and selected value.
+         *
+         * @param event the button interaction event
+         * @param value the selected value
+         */
         void accept(@NotNull ButtonInteractionEvent event, @NotNull T value);
     }
 }

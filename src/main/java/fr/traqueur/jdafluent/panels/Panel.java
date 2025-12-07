@@ -13,8 +13,32 @@ import java.util.function.Function;
 
 /**
  * A built panel with its choices, ready to generate buttons.
+ * <p>
+ * Represents a configured panel that can be converted into Discord button components.
+ * Panels are created using {@link PanelBuilder} and provide type-safe value handling
+ * through serialization and deserialization.
+ * <p>
+ * Example usage:
+ * <pre>{@code
+ * Panel<GameMode> panel = panels.create("mode_select", ctx -> {
+ *     // Handle selection
+ *     ctx.reply("You selected: " + ctx.value());
+ * })
+ * .codec(GameMode::name, GameMode::valueOf)
+ * .choice("Creative", GameMode.CREATIVE)
+ * .choice("Survival", GameMode.SURVIVAL)
+ * .build();
  *
- * @param <T> the type of values in this panel
+ * // Use in a message
+ * channel.sendMessage("Choose game mode:")
+ *     .setComponents(panel.toActionRows())
+ *     .queue();
+ * }</pre>
+ *
+ * @param <T>        the type of values in this panel
+ * @param handlerId  the unique identifier for the panel's click handler
+ * @param choices    the list of choices available in this panel
+ * @param serializer the function to convert values to strings for component IDs
  */
 public record Panel<T>(
         @NotNull String handlerId,
@@ -22,11 +46,28 @@ public record Panel<T>(
         @NotNull Function<T, String> serializer
 ) {
 
+    /**
+     * Convert all buttons into a single action row.
+     * <p>
+     * Note: Discord limits action rows to 5 buttons maximum. If this panel has more
+     * than 5 choices, use {@link #toActionRows()} instead.
+     *
+     * @return an action row containing all buttons
+     * @throws IllegalArgumentException if there are more than 5 buttons
+     */
     @NotNull
     public ActionRow toActionRow() {
         return ActionRow.of(toButtons());
     }
 
+    /**
+     * Convert buttons into multiple action rows (5 buttons per row).
+     * <p>
+     * Automatically splits buttons across multiple rows to respect Discord's
+     * 5-button-per-row limit.
+     *
+     * @return a list of action rows, each containing up to 5 buttons
+     */
     @NotNull
     public List<ActionRow> toActionRows() {
         List<ActionRow> rows = new ArrayList<>();
@@ -40,6 +81,11 @@ public record Panel<T>(
         return rows;
     }
 
+    /**
+     * Convert all choices into button components.
+     *
+     * @return a list of buttons representing all choices in this panel
+     */
     @NotNull
     public List<Button> toButtons() {
         return choices.stream()

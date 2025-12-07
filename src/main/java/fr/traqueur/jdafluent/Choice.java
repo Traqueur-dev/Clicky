@@ -29,51 +29,136 @@ public record Choice<T>(
         return emoji != null ? emoji + " " + label : label;
     }
 
+    /**
+     * Create a primary choice with just a label.
+     *
+     * @param <T> the type of value
+     * @param label the display label
+     * @param value the associated value
+     * @return a new primary choice
+     */
     @NotNull
     public static <T> Choice<T> of(@NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.PRIMARY, null, label, value);
     }
 
+    /**
+     * Create a primary choice with emoji and label.
+     *
+     * @param <T> the type of value
+     * @param emoji the emoji to display
+     * @param label the display label
+     * @param value the associated value
+     * @return a new primary choice with emoji
+     */
     @NotNull
     public static <T> Choice<T> of(@NotNull String emoji, @NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.PRIMARY, emoji, label, value);
     }
 
+    /**
+     * Create a primary style choice.
+     *
+     * @param <T> the type of value
+     * @param label the display label
+     * @param value the associated value
+     * @return a new primary choice
+     */
     @NotNull
     public static <T> Choice<T> primary(@NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.PRIMARY, null, label, value);
     }
 
+    /**
+     * Create a primary style choice with emoji.
+     *
+     * @param <T> the type of value
+     * @param emoji the emoji to display
+     * @param label the display label
+     * @param value the associated value
+     * @return a new primary choice with emoji
+     */
     @NotNull
     public static <T> Choice<T> primary(@NotNull String emoji, @NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.PRIMARY, emoji, label, value);
     }
 
+    /**
+     * Create a secondary style choice.
+     *
+     * @param <T> the type of value
+     * @param label the display label
+     * @param value the associated value
+     * @return a new secondary choice
+     */
     @NotNull
     public static <T> Choice<T> secondary(@NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.SECONDARY, null, label, value);
     }
 
+    /**
+     * Create a secondary style choice with emoji.
+     *
+     * @param <T> the type of value
+     * @param emoji the emoji to display
+     * @param label the display label
+     * @param value the associated value
+     * @return a new secondary choice with emoji
+     */
     @NotNull
     public static <T> Choice<T> secondary(@NotNull String emoji, @NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.SECONDARY, emoji, label, value);
     }
 
+    /**
+     * Create a success style choice.
+     *
+     * @param <T> the type of value
+     * @param label the display label
+     * @param value the associated value
+     * @return a new success choice
+     */
     @NotNull
     public static <T> Choice<T> success(@NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.SUCCESS, null, label, value);
     }
 
+    /**
+     * Create a success style choice with emoji.
+     *
+     * @param <T> the type of value
+     * @param emoji the emoji to display
+     * @param label the display label
+     * @param value the associated value
+     * @return a new success choice with emoji
+     */
     @NotNull
     public static <T> Choice<T> success(@NotNull String emoji, @NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.SUCCESS, emoji, label, value);
     }
 
+    /**
+     * Create a danger style choice.
+     *
+     * @param <T> the type of value
+     * @param label the display label
+     * @param value the associated value
+     * @return a new danger choice
+     */
     @NotNull
     public static <T> Choice<T> danger(@NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.DANGER, null, label, value);
     }
 
+    /**
+     * Create a danger style choice with emoji.
+     *
+     * @param <T> the type of value
+     * @param emoji the emoji to display
+     * @param label the display label
+     * @param value the associated value
+     * @return a new danger choice with emoji
+     */
     @NotNull
     public static <T> Choice<T> danger(@NotNull String emoji, @NotNull String label, @NotNull T value) {
         return new Choice<>(ButtonStyle.DANGER, emoji, label, value);

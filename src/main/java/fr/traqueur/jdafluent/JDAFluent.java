@@ -66,6 +66,11 @@ public class JDAFluent {
     private final Selects selects;
     private final Awaiters awaiters;
 
+    /**
+     * Create a new JDAFluent instance.
+     *
+     * @param jda the JDA instance to use
+     */
     public JDAFluent(@NotNull JDA jda) {
         this.jda = jda;
         this.buttons = new Buttons();
@@ -81,6 +86,8 @@ public class JDAFluent {
 
     /**
      * Get the JDA instance.
+     *
+     * @return the JDA instance
      */
     @NotNull
     public JDA jda() {
@@ -89,6 +96,8 @@ public class JDAFluent {
 
     /**
      * Get the buttons registry for low-level button management.
+     *
+     * @return the Buttons instance
      */
     @NotNull
     public Buttons buttons() {
@@ -97,6 +106,8 @@ public class JDAFluent {
 
     /**
      * Get the dialogs factory for ephemeral interactions.
+     *
+     * @return the Dialogs instance
      */
     @NotNull
     public Dialogs dialogs() {
@@ -105,6 +116,8 @@ public class JDAFluent {
 
     /**
      * Get the panels factory for permanent interactions.
+     *
+     * @return the Panels instance
      */
     @NotNull
     public Panels panels() {
@@ -113,6 +126,8 @@ public class JDAFluent {
 
     /**
      * Get the modals factory for modal dialogs.
+     *
+     * @return the Modals instance
      */
     @NotNull
     public Modals modals() {
@@ -121,6 +136,8 @@ public class JDAFluent {
 
     /**
      * Get the selects factory for select menus.
+     *
+     * @return the Selects instance
      */
     @NotNull
     public Selects selects() {
@@ -129,6 +146,8 @@ public class JDAFluent {
 
     /**
      * Get the awaiters factory for waiting on events.
+     *
+     * @return the Awaiters instance
      */
     @NotNull
     public Awaiters awaiters() {
@@ -137,6 +156,8 @@ public class JDAFluent {
 
     /**
      * Get a combined listener for all interactions.
+     *
+     * @return a ListenerAdapter that handles all interaction events
      */
     @NotNull
     public ListenerAdapter asListener() {

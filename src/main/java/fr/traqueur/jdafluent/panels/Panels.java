@@ -14,6 +14,11 @@ public class Panels {
 
     private final Buttons buttons;
 
+    /**
+     * Constructs a new Panels instance.
+     *
+     * @param buttons the Buttons registry to use
+     */
     public Panels(@NotNull Buttons buttons) {
         this.buttons = buttons;
     }
@@ -24,6 +29,7 @@ public class Panels {
      * @param handlerId unique identifier for this panel's handler
      * @param handler   called when a choice is selected
      * @param <T>       the type of values in this panel
+     * @return a new PanelBuilder instance
      */
     @NotNull
     public <T> PanelBuilder<T> choices(
@@ -39,6 +45,7 @@ public class Panels {
      * @param handlerId unique identifier for this panel's handler
      * @param handler   called when a choice is selected
      * @param <T>       the type of values in this panel
+     * @return a new PanelBuilder instance
      */
     @NotNull
     public <T> PanelBuilder<T> choices(

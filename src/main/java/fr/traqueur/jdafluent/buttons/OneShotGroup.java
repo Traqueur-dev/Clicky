@@ -13,7 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * A group of linked buttons. When one is clicked, all are invalidated.
+ * A group of linked buttons where clicking one invalidates all others.
+ * <p>
+ * This is useful for creating mutually exclusive choices where only
+ * one button should be clickable, and clicking any button disables
+ * the entire group. Commonly used for confirmation dialogs and
+ * one-time selections.
  */
 public class OneShotGroup {
 
@@ -21,6 +26,12 @@ public class OneShotGroup {
     private final Duration timeout;
     private final Set<String> ids = ConcurrentHashMap.newKeySet();
 
+    /**
+     * Creates a new one-shot button group.
+     *
+     * @param buttons the button registry to use
+     * @param timeout how long before buttons expire
+     */
     public OneShotGroup(@NotNull Buttons buttons, @NotNull Duration timeout) {
         this.buttons = buttons;
         this.timeout = timeout;
@@ -28,6 +39,11 @@ public class OneShotGroup {
 
     /**
      * Add a button to the group.
+     *
+     * @param style   the button style
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button
      */
     @NotNull
     public Button add(@NotNull ButtonStyle style, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
@@ -43,7 +59,13 @@ public class OneShotGroup {
     }
 
     /**
-     * Add a button with emoji.
+     * Add a button with emoji to the group.
+     *
+     * @param style   the button style
+     * @param emoji   the emoji to display on the button
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button
      */
     @NotNull
     public Button add(@NotNull ButtonStyle style, @NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
@@ -58,67 +80,154 @@ public class OneShotGroup {
         return Button.of(style, id, label, Emoji.fromUnicode(emoji));
     }
 
-    // Raccourcis
+    // Shortcuts
 
+    /**
+     * Add a primary-styled button to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with PRIMARY style
+     */
     @NotNull
     public Button primary(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.PRIMARY, label, handler);
     }
 
+    /**
+     * Add a secondary-styled button to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with SECONDARY style
+     */
     @NotNull
     public Button secondary(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.SECONDARY, label, handler);
     }
 
+    /**
+     * Add a success-styled button to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with SUCCESS style
+     */
     @NotNull
     public Button success(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.SUCCESS, label, handler);
     }
 
+    /**
+     * Add a danger-styled button to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with DANGER style
+     */
     @NotNull
     public Button danger(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.DANGER, label, handler);
     }
 
-    // Raccourcis avec emoji
+    // Shortcuts with emoji
 
+    /**
+     * Add a primary-styled button with emoji to the group.
+     *
+     * @param emoji   the emoji to display on the button
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with PRIMARY style and emoji
+     */
     @NotNull
     public Button primary(@NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.PRIMARY, emoji, label, handler);
     }
 
+    /**
+     * Add a secondary-styled button with emoji to the group.
+     *
+     * @param emoji   the emoji to display on the button
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with SECONDARY style and emoji
+     */
     @NotNull
     public Button secondary(@NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.SECONDARY, emoji, label, handler);
     }
 
+    /**
+     * Add a success-styled button with emoji to the group.
+     *
+     * @param emoji   the emoji to display on the button
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with SUCCESS style and emoji
+     */
     @NotNull
     public Button success(@NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.SUCCESS, emoji, label, handler);
     }
 
+    /**
+     * Add a danger-styled button with emoji to the group.
+     *
+     * @param emoji   the emoji to display on the button
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created button with DANGER style and emoji
+     */
     @NotNull
     public Button danger(@NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return add(ButtonStyle.DANGER, emoji, label, handler);
     }
 
-    // Helpers sémantiques
+    // Semantic helpers
 
+    /**
+     * Add a confirmation button (success-styled) to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created confirmation button with SUCCESS style
+     */
     @NotNull
     public Button confirm(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return success(label, handler);
     }
 
+    /**
+     * Add a cancel button (secondary-styled) with default "Annulé." message.
+     *
+     * @param label the button label
+     * @return the created cancel button that edits the message to "Annulé." and removes components
+     */
     @NotNull
     public Button cancel(@NotNull String label) {
         return secondary(label, event -> event.editMessage("Annulé.").setComponents().queue());
     }
 
+    /**
+     * Add a cancel button (secondary-styled) with custom message.
+     *
+     * @param label   the button label
+     * @param message the message to display when cancelled
+     * @return the created cancel button that edits the message and removes components
+     */
     @NotNull
     public Button cancel(@NotNull String label, @NotNull String message) {
         return secondary(label, event -> event.editMessage(message).setComponents().queue());
     }
 
+    /**
+     * Add a destructive action button (danger-styled) to the group.
+     *
+     * @param label   the button label
+     * @param handler the handler called when this button is clicked
+     * @return the created destructive button with DANGER style
+     */
     @NotNull
     public Button destructive(@NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
         return danger(label, handler);
