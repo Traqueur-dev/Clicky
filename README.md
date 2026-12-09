@@ -1,6 +1,12 @@
-# JDA Fluent
+# Clicky
 
 A fluent API for JDA interactions - buttons, modals, select menus, panels, and more.
+
+Requires Java 21 and JDA 6.
+
+[![Clicky presentation video](docs/media/clicky.jpg)](docs/media/clicky.mp4)
+
+---
 
 ## Installation
 
@@ -13,7 +19,7 @@ repositories {
 }
 
 dependencies {
-    implementation("fr.traqueur:jdafluent:1.0.0")
+    implementation("fr.traqueur:clicky:1.0.0")
 }
 ```
 
@@ -26,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'fr.traqueur:jdafluent:1.0.0'
+    implementation 'fr.traqueur:clicky:1.0.0'
 }
 ```
 
@@ -40,7 +46,7 @@ dependencies {
 
 <dependency>
     <groupId>fr.traqueur</groupId>
-    <artifactId>jdafluent</artifactId>
+    <artifactId>clicky</artifactId>
     <version>1.0.0</version>
 </dependency>
 ```
@@ -49,7 +55,10 @@ dependencies {
 
 ```java
 JDA jda = JDABuilder.createDefault("TOKEN").build();
-JdaFluent fluent = new JdaFluent(jda);
+Clicky clicky = new Clicky(jda); // registers its listener on JDA
+
+// On shutdown: removes the listener, pending awaiters and internal schedulers
+clicky.shutdown();
 ```
 
 ## Features
@@ -58,7 +67,7 @@ JdaFluent fluent = new JdaFluent(jda);
 
 ```java
 // Register a permanent button handler
-ButtonFactory buyButton = fluent.buttons().register("buy", (event, data) -> {
+ButtonFactory buyButton = clicky.buttons().register("buy", (event, data) -> {
     long productId = data.getLong(0);
     int quantity = data.getInt(1);
     // Process purchase...
@@ -78,7 +87,7 @@ channel.sendMessage("Buy this item?")
 
 ```java
 // One-shot: removed after first click
-Button button = fluent.buttons().oneShot(
+Button button = clicky.buttons().oneShot(
     ButtonStyle.PRIMARY, 
     "Click me", 
     Duration.ofMinutes(5),
@@ -86,7 +95,7 @@ Button button = fluent.buttons().oneShot(
 );
 
 // Temporary: stays active until timeout
-Button temp = fluent.buttons().temporary(
+Button temp = clicky.buttons().temporary(
     ButtonStyle.PRIMARY,
     "◀",
     Duration.ofMinutes(5),
@@ -98,7 +107,7 @@ Button temp = fluent.buttons().temporary(
 
 ```java
 // When one button is clicked, all are invalidated
-OneShotGroup group = fluent.buttons().group(Duration.ofMinutes(2));
+OneShotGroup group = clicky.buttons().group(Duration.ofMinutes(2));
 
 channel.sendMessage("Delete this server?")
     .setComponents(ActionRow.of(
@@ -118,7 +127,7 @@ channel.sendMessage("Delete this server?")
 ```java
 // Simple confirmation
 channel.sendMessage("Are you sure?")
-    .setComponents(fluent.dialogs().confirm("Yes", Duration.ofMinutes(2), event -> {
+    .setComponents(clicky.dialogs().confirm("Yes", Duration.ofMinutes(2), event -> {
         // Handle confirmation
         event.editMessage("Confirmed!").setComponents().queue();
     }))
@@ -126,7 +135,7 @@ channel.sendMessage("Are you sure?")
 
 // Dangerous action with double confirmation
 channel.sendMessage("Delete all data?")
-    .setComponents(fluent.dialogs().dangerConfirm("Delete", Duration.ofMinutes(1), event -> {
+    .setComponents(clicky.dialogs().dangerConfirm("Delete", Duration.ofMinutes(1), event -> {
         deleteAllData();
         event.editMessage("All data deleted.").setComponents().queue();
     }))
@@ -134,7 +143,7 @@ channel.sendMessage("Delete all data?")
 
 // Typed choices
 channel.sendMessage("Select difficulty:")
-    .setComponents(fluent.dialogs().choices(
+    .setComponents(clicky.dialogs().choices(
         Duration.ofMinutes(5),
         difficulty -> startGame(difficulty),
         Choice.of("Easy", Difficulty.EASY),
@@ -148,7 +157,7 @@ channel.sendMessage("Select difficulty:")
 
 ```java
 // Create a ticket panel
-Panel<TicketCategory> ticketPanel = fluent.panels()
+Panel<TicketCategory> ticketPanel = clicky.panels()
     .<TicketCategory>choices("ticket", ctx -> {
         createTicket(ctx.event(), ctx.value());
     })
@@ -168,7 +177,7 @@ channel.sendMessageEmbeds(embed)
 
 ```java
 // Create a role selector
-SelectMenuBuilder.BuiltSelectMenu<String> roleMenu = fluent.selects()
+SelectMenuBuilder.BuiltSelectMenu<String> roleMenu = clicky.selects()
     .<String>create("roles", ctx -> {
         String roleId = ctx.value();
         toggleRole(ctx.member(), roleId);
@@ -191,7 +200,7 @@ channel.sendMessage("Select your roles:")
 
 ```java
 // Create a modal
-ModalBuilder.BuiltModal reportModal = fluent.modals()
+ModalBuilder.BuiltModal reportModal = clicky.modals()
     .create("report", ctx -> {
         String reason = ctx.get("reason");
         String details = ctx.getOptional("details").orElse("No details");
@@ -202,6 +211,7 @@ ModalBuilder.BuiltModal reportModal = fluent.modals()
     .title("Report User")
     .shortText("reason", "Reason", b -> b
         .required()
+        .description("Shown under the label")
         .placeholder("Why are you reporting?")
         .maxLength(100))
     .paragraph("details", "Details", b -> b
@@ -211,7 +221,7 @@ ModalBuilder.BuiltModal reportModal = fluent.modals()
     .build();
 
 // Show modal on button click
-fluent.buttons().register("report-btn", event -> {
+clicky.buttons().register("report-btn", event -> {
     reportModal.show(event);
 });
 ```
@@ -222,7 +232,7 @@ fluent.buttons().register("report-btn", event -> {
 // Wait for a message
 channel.sendMessage("Type the server name to confirm deletion:").queue();
 
-fluent.awaiters()
+clicky.awaiters()
     .message()
     .from(user)
     .inChannel(channel)
@@ -240,7 +250,7 @@ fluent.awaiters()
     .start();
 
 // Wait for a button click
-fluent.awaiters()
+clicky.awaiters()
     .button()
     .from(user)
     .onMessage(message)
@@ -253,7 +263,7 @@ fluent.awaiters()
     .start();
 
 // Wait for a select menu
-fluent.awaiters()
+clicky.awaiters()
     .select()
     .from(user)
     .onMessage(message)
@@ -265,11 +275,11 @@ fluent.awaiters()
     .start();
 ```
 
-### Fluent Embeds
+### Embeds
 
 ```java
 // Simple embed
-FluentEmbed.create()
+ClickyEmbed.create()
     .title("Welcome!")
     .description("Thanks for joining our server.")
     .colorSuccess()
@@ -301,18 +311,42 @@ EmbedTemplate.warning().withDescription("Be careful!").send(channel).queue();
 EmbedTemplate.info().withDescription("FYI...").send(channel).queue();
 ```
 
+### Expired buttons, errors and texts
+
+Clicky always answers an interaction, so users never see Discord's *"This interaction failed"*:
+
+- a button, select menu or modal with no active handler (expired one-shot, bot restarted without
+  re-registering it, unknown ID) gets an ephemeral *"This interaction has expired."*;
+- a handler that throws is logged (SLF4J logger `Clicky`) and answered with
+  *"Something went wrong while handling this interaction."*
+
+Both texts, and the default texts of dialogs, can be changed:
+
+```java
+clicky.messages(new InteractionMessages("Ce bouton a expiré.", "Une erreur est survenue."));
+
+clicky.dialogs().texts(new DialogTexts(
+        "Annuler", "Annulé.",
+        "**Êtes-vous vraiment sûr ?** Cette action est irréversible.",
+        "Confirmer définitivement", "Non, annuler"));
+```
+
+Builders check Discord's limits when you call `build()` (5 buttons per row, 25 per message, 25 select
+options, 100-character component IDs, 45-character modal titles), so mistakes fail at startup instead of
+when the message is sent. Emojis can be Unicode (`"🎫"`) or custom (`"<:name:id>"`).
+
 ## Full Example: Ticket System
 
 ```java
 public class TicketSystem {
     
-    private final JdaFluent fluent;
+    private final Clicky clicky;
     private final Panel<TicketCategory> ticketPanel;
     
     public TicketSystem(JDA jda) {
-        this.fluent = new JdaFluent(jda);
+        this.clicky = new Clicky(jda);
         
-        this.ticketPanel = fluent.panels()
+        this.ticketPanel = clicky.panels()
             .<TicketCategory>choices("ticket", this::handleTicketCreate)
             .codec(Enum::name, TicketCategory::valueOf)
             .choice("🎫", "General Support", TicketCategory.SUPPORT)
@@ -322,7 +356,7 @@ public class TicketSystem {
     }
     
     public void sendTicketPanel(TextChannel channel) {
-        FluentEmbed.create()
+        ClickyEmbed.create()
             .title("🎫 Create a Ticket")
             .description("Click the button that matches your issue.")
             .colorInfo()
@@ -343,9 +377,9 @@ public class TicketSystem {
     }
     
     private void sendWelcomeMessage(TextChannel channel, Member member, TicketCategory category) {
-        OneShotGroup actions = fluent.buttons().group(Duration.ofDays(7));
+        OneShotGroup actions = clicky.buttons().group(Duration.ofDays(7));
         
-        FluentEmbed.create()
+        ClickyEmbed.create()
             .title("Ticket - " + category.getLabel())
             .description("Welcome " + member.getAsMention() + "!\n\nDescribe your issue and staff will respond shortly.")
             .colorSuccess()
@@ -363,7 +397,7 @@ public class TicketSystem {
     }
     
     private void showAddInfoModal(ButtonInteractionEvent event) {
-        fluent.modals()
+        clicky.modals()
             .create("add-info", ctx -> {
                 String info = ctx.get("info");
                 ctx.channel().sendMessage("**Additional info from " + ctx.user().getAsMention() + ":**\n" + info).queue();
@@ -378,7 +412,7 @@ public class TicketSystem {
     private void confirmClose(ButtonInteractionEvent event, TextChannel channel) {
         event.reply("Are you sure you want to close this ticket?")
             .setEphemeral(true)
-            .setComponents(fluent.dialogs().confirm("Close", Duration.ofMinutes(2), e -> {
+            .setComponents(clicky.dialogs().confirm("Close", Duration.ofMinutes(2), e -> {
                 channel.delete().queue();
             }))
             .queue();
