@@ -4,7 +4,7 @@ A fluent API for JDA interactions - buttons, modals, select menus, panels, and m
 
 Requires Java 21 and JDA 6.
 
-[![Clicky presentation video](docs/media/clicky.jpg)](docs/media/clicky.mp4)
+https://github.com/user-attachments/assets/b5862977-d398-489e-9ccc-717078bc790a
 
 ---
 
