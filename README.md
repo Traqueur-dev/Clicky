@@ -2,6 +2,8 @@
 
 A fluent API for JDA interactions - buttons, modals, select menus, panels, and more.
 
+Requires Java 21 and JDA 6.
+
 ## Installation
 
 ### Gradle (Kotlin DSL)
@@ -49,7 +51,10 @@ dependencies {
 
 ```java
 JDA jda = JDABuilder.createDefault("TOKEN").build();
-Clicky clicky = new Clicky(jda);
+Clicky clicky = new Clicky(jda); // registers its listener on JDA
+
+// On shutdown: removes the listener, pending awaiters and internal schedulers
+clicky.shutdown();
 ```
 
 ## Features
@@ -202,6 +207,7 @@ ModalBuilder.BuiltModal reportModal = clicky.modals()
     .title("Report User")
     .shortText("reason", "Reason", b -> b
         .required()
+        .description("Shown under the label")
         .placeholder("Why are you reporting?")
         .maxLength(100))
     .paragraph("details", "Details", b -> b
@@ -300,6 +306,30 @@ EmbedTemplate.error().withDescription("Something failed!").send(channel).queue()
 EmbedTemplate.warning().withDescription("Be careful!").send(channel).queue();
 EmbedTemplate.info().withDescription("FYI...").send(channel).queue();
 ```
+
+### Expired buttons, errors and texts
+
+Clicky always answers an interaction, so users never see Discord's *"This interaction failed"*:
+
+- a button, select menu or modal with no active handler (expired one-shot, bot restarted without
+  re-registering it, unknown ID) gets an ephemeral *"This interaction has expired."*;
+- a handler that throws is logged (SLF4J logger `Clicky`) and answered with
+  *"Something went wrong while handling this interaction."*
+
+Both texts, and the default texts of dialogs, can be changed:
+
+```java
+clicky.messages(new InteractionMessages("Ce bouton a expiré.", "Une erreur est survenue."));
+
+clicky.dialogs().texts(new DialogTexts(
+        "Annuler", "Annulé.",
+        "**Êtes-vous vraiment sûr ?** Cette action est irréversible.",
+        "Confirmer définitivement", "Non, annuler"));
+```
+
+Builders check Discord's limits when you call `build()` (5 buttons per row, 25 per message, 25 select
+options, 100-character component IDs, 45-character modal titles), so mistakes fail at startup instead of
+when the message is sent. Emojis can be Unicode (`"🎫"`) or custom (`"<:name:id>"`).
 
 ## Full Example: Ticket System
 
