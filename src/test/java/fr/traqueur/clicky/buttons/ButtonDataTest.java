@@ -2,6 +2,8 @@ package fr.traqueur.clicky.buttons;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ButtonDataTest {
@@ -88,5 +90,43 @@ class ButtonDataTest {
 
     enum TestEnum {
         PRIMARY, SECONDARY
+    }
+
+    @Test
+    void encode_escapesSeparatorAndBackslash() {
+        String encoded = ButtonData.encode("a::b", "c\\d", "12:30");
+
+        assertEquals(List.of("a::b", "c\\d", "12:30"), ButtonData.parse(encoded).parts());
+    }
+
+    @Test
+    void parsePayload_keepsEmptyValues() {
+        assertEquals(List.of(""), ButtonData.parsePayload("").parts());
+        assertEquals(List.of("a", ""), ButtonData.parsePayload(ButtonData.encode("a", "")).parts());
+    }
+
+    @Test
+    void parse_legacySingleColonIsLiteral() {
+        assertEquals(List.of("12:30"), ButtonData.parse("12:30").parts());
+    }
+
+    @Test
+    void equals_comparesParts() {
+        assertEquals(ButtonData.of("a", "b"), ButtonData.parse("a::b"));
+        assertEquals(ButtonData.of("a", "b").hashCode(), ButtonData.parse("a::b").hashCode());
+        assertNotEquals(ButtonData.of("a"), ButtonData.of("b"));
+    }
+
+    @Test
+    void parts_areImmutable() {
+        ButtonData data = ButtonData.of("a");
+
+        assertThrows(UnsupportedOperationException.class, () -> data.parts().add("b"));
+    }
+
+    @Test
+    void checkLength_rejectsIdsOver100Characters() {
+        assertEquals("x".repeat(100), ButtonData.checkLength("x".repeat(100)));
+        assertThrows(IllegalArgumentException.class, () -> ButtonData.checkLength("x".repeat(101)));
     }
 }

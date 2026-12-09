@@ -122,4 +122,22 @@ class ClickyTest {
     void asListener_returnsNonNull() {
         assertNotNull(clicky.asListener());
     }
+
+    @Test
+    void asListener_isTheRegisteredInstance() {
+        assertSame(clicky.asListener(), clicky.asListener());
+        verify(jda).addEventListener(clicky.asListener());
+    }
+
+    @Test
+    void shutdown_removesListenerFromJda() {
+        clicky.shutdown();
+
+        verify(jda).removeEventListener(clicky.asListener());
+    }
+
+    @Test
+    void messages_returnsSameInstanceForChaining() {
+        assertSame(clicky, clicky.messages(InteractionMessages.defaults()));
+    }
 }
