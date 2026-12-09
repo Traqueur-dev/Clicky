@@ -43,3 +43,5 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### Launch video work dir ###
+brag-output/

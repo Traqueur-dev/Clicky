@@ -1,4 +1,4 @@
-rootProject.name = "JDAFluent"
+rootProject.name = "Clicky"
 
 pluginManagement {
     repositories {
