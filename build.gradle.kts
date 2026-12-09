@@ -1,7 +1,7 @@
 plugins {
     id("java-library")
     id("re.alwyn974.groupez.publish") version "1.0.0"
-    id("com.gradleup.shadow") version "9.0.0-beta11"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "fr.traqueur"
@@ -26,20 +26,23 @@ repositories {
     mavenCentral()
 }
 
+val jdaVersion = "6.7.0"
+
 dependencies {
-    compileOnly("net.dv8tion:JDA:6.1.2")
-    compileOnly("org.jetbrains:annotations:26.0.1")
+    compileOnly("net.dv8tion:JDA:$jdaVersion")
+    compileOnly("org.jetbrains:annotations:26.1.0")
 
     // Tests
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("net.dv8tion:JDA:6.1.2")
-    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("net.dv8tion:JDA:$jdaVersion")
+    testImplementation("org.mockito:mockito-core:5.25.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:unchecked"))
 }
 
 tasks.test {
