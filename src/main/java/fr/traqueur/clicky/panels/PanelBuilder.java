@@ -200,9 +200,10 @@ public class PanelBuilder<T> {
         }
 
         // Register the handler
+        Function<String, T> decode = deserializer;
         buttons.register(handlerId, (event, data) -> {
-            String raw = data.get(0);
-            T value = deserializer.apply(raw);
+            // Data handlers always receive at least one part (possibly empty) after "handlerId::".
+            T value = decode.apply(data.get(0));
             handler.accept(new PanelContext<>(event, value, data));
         });
 

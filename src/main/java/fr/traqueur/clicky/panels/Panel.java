@@ -94,12 +94,13 @@ public record Panel<T>(
     }
 
     private Button toButton(Choice<T> choice) {
-        String fullId = handlerId + ButtonData.SEPARATOR + serializer.apply(choice.value());
+        String fullId = ButtonData.checkLength(
+                handlerId + ButtonData.SEPARATOR + ButtonData.encode(serializer.apply(choice.value())));
 
         Button button = Button.of(choice.style(), fullId, choice.label());
 
         if (choice.emoji() != null) {
-            button = button.withEmoji(Emoji.fromUnicode(choice.emoji()));
+            button = button.withEmoji(Emoji.fromFormatted(choice.emoji()));
         }
 
         return button;

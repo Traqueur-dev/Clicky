@@ -44,6 +44,7 @@ public class ButtonFactory {
      * @param label the button label text
      * @param data  optional data to encode in the button ID
      * @return a new button instance
+     * @throws IllegalArgumentException if the resulting ID is longer than {@value ButtonData#MAX_ID_LENGTH} characters
      */
     @NotNull
     public Button create(@NotNull ButtonStyle style, @NotNull String label, @NotNull Object... data) {
@@ -119,53 +120,53 @@ public class ButtonFactory {
     /**
      * Create a primary button with an emoji.
      *
-     * @param emoji the Unicode emoji string
+     * @param emoji a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label the button label
      * @param data  optional data to encode
      * @return a primary styled button with emoji
      */
     @NotNull
     public Button emojiPrimary(@NotNull String emoji, @NotNull String label, @NotNull Object... data) {
-        return create(ButtonStyle.PRIMARY, Emoji.fromUnicode(emoji), label, data);
+        return create(ButtonStyle.PRIMARY, Emoji.fromFormatted(emoji), label, data);
     }
 
     /**
      * Create a secondary button with an emoji.
      *
-     * @param emoji the Unicode emoji string
+     * @param emoji a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label the button label
      * @param data  optional data to encode
      * @return a secondary styled button with emoji
      */
     @NotNull
     public Button emojiSecondary(@NotNull String emoji, @NotNull String label, @NotNull Object... data) {
-        return create(ButtonStyle.SECONDARY, Emoji.fromUnicode(emoji), label, data);
+        return create(ButtonStyle.SECONDARY, Emoji.fromFormatted(emoji), label, data);
     }
 
     /**
      * Create a success button with an emoji.
      *
-     * @param emoji the Unicode emoji string
+     * @param emoji a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label the button label
      * @param data  optional data to encode
      * @return a success styled button with emoji
      */
     @NotNull
     public Button emojiSuccess(@NotNull String emoji, @NotNull String label, @NotNull Object... data) {
-        return create(ButtonStyle.SUCCESS, Emoji.fromUnicode(emoji), label, data);
+        return create(ButtonStyle.SUCCESS, Emoji.fromFormatted(emoji), label, data);
     }
 
     /**
      * Create a danger button with an emoji.
      *
-     * @param emoji the Unicode emoji string
+     * @param emoji a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label the button label
      * @param data  optional data to encode
      * @return a danger styled button with emoji
      */
     @NotNull
     public Button emojiDanger(@NotNull String emoji, @NotNull String label, @NotNull Object... data) {
-        return create(ButtonStyle.DANGER, Emoji.fromUnicode(emoji), label, data);
+        return create(ButtonStyle.DANGER, Emoji.fromFormatted(emoji), label, data);
     }
 
     /**
@@ -178,6 +179,6 @@ public class ButtonFactory {
         if (data.length == 0) {
             return baseId;
         }
-        return baseId + ButtonData.SEPARATOR + ButtonData.encode(data);
+        return ButtonData.checkLength(baseId + ButtonData.SEPARATOR + ButtonData.encode(data));
     }
 }

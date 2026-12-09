@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
@@ -22,9 +23,15 @@ import java.util.function.Consumer;
  */
 public class OneShotGroup {
 
+    /**
+     * Message shown by {@link #cancel(String)} when no custom message is given.
+     */
+    public static final String DEFAULT_CANCELLED_MESSAGE = "Cancelled.";
+
     private final Buttons buttons;
     private final Duration timeout;
     private final Set<String> ids = ConcurrentHashMap.newKeySet();
+    private final AtomicBoolean used = new AtomicBoolean();
 
     /**
      * Creates a new one-shot button group.
@@ -47,37 +54,35 @@ public class OneShotGroup {
      */
     @NotNull
     public Button add(@NotNull ButtonStyle style, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
-        String id = UUID.randomUUID().toString();
-        ids.add(id);
-
-        buttons.registerTemporary(id, event -> {
-            buttons.removeAll(ids); // Invalidate entire group
-            handler.accept(event);
-        }, timeout);
-
-        return Button.of(style, id, label);
+        return Button.of(style, register(handler), label);
     }
 
     /**
      * Add a button with emoji to the group.
      *
      * @param style   the button style
-     * @param emoji   the emoji to display on the button
+     * @param emoji   the emoji to display: a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label   the button label
      * @param handler the handler called when this button is clicked
      * @return the created button
      */
     @NotNull
     public Button add(@NotNull ButtonStyle style, @NotNull String emoji, @NotNull String label, @NotNull Consumer<ButtonInteractionEvent> handler) {
+        return Button.of(style, register(handler), label, Emoji.fromFormatted(emoji));
+    }
+
+    private String register(Consumer<ButtonInteractionEvent> handler) {
         String id = UUID.randomUUID().toString();
         ids.add(id);
-
-        buttons.registerTemporary(id, event -> {
+        // The first click wins: it claims the group, then the whole group is invalidated.
+        buttons.registerExpiring(id, handler, timeout, () -> {
+            if (!used.compareAndSet(false, true)) {
+                return false;
+            }
             buttons.removeAll(ids);
-            handler.accept(event);
-        }, timeout);
-
-        return Button.of(style, id, label, Emoji.fromUnicode(emoji));
+            return true;
+        });
+        return id;
     }
 
     // Shortcuts
@@ -135,7 +140,7 @@ public class OneShotGroup {
     /**
      * Add a primary-styled button with emoji to the group.
      *
-     * @param emoji   the emoji to display on the button
+     * @param emoji   the emoji to display: a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label   the button label
      * @param handler the handler called when this button is clicked
      * @return the created button with PRIMARY style and emoji
@@ -148,7 +153,7 @@ public class OneShotGroup {
     /**
      * Add a secondary-styled button with emoji to the group.
      *
-     * @param emoji   the emoji to display on the button
+     * @param emoji   the emoji to display: a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label   the button label
      * @param handler the handler called when this button is clicked
      * @return the created button with SECONDARY style and emoji
@@ -161,7 +166,7 @@ public class OneShotGroup {
     /**
      * Add a success-styled button with emoji to the group.
      *
-     * @param emoji   the emoji to display on the button
+     * @param emoji   the emoji to display: a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label   the button label
      * @param handler the handler called when this button is clicked
      * @return the created button with SUCCESS style and emoji
@@ -174,7 +179,7 @@ public class OneShotGroup {
     /**
      * Add a danger-styled button with emoji to the group.
      *
-     * @param emoji   the emoji to display on the button
+     * @param emoji   the emoji to display: a Unicode emoji or a custom one ({@code <:name:id>})
      * @param label   the button label
      * @param handler the handler called when this button is clicked
      * @return the created button with DANGER style and emoji
@@ -199,14 +204,14 @@ public class OneShotGroup {
     }
 
     /**
-     * Add a cancel button (secondary-styled) with default "Annulé." message.
+     * Add a cancel button (secondary-styled) with the default {@value #DEFAULT_CANCELLED_MESSAGE} message.
      *
      * @param label the button label
-     * @return the created cancel button that edits the message to "Annulé." and removes components
+     * @return the created cancel button that edits the message and removes components
      */
     @NotNull
     public Button cancel(@NotNull String label) {
-        return secondary(label, event -> event.editMessage("Annulé.").setComponents().queue());
+        return cancel(label, DEFAULT_CANCELLED_MESSAGE);
     }
 
     /**

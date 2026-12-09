@@ -7,9 +7,13 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import fr.traqueur.clicky.internal.Interactions;
+
 import java.time.Duration;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -57,6 +61,8 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
      */
     protected Runnable onTimeout;
 
+    private final AtomicBoolean started = new AtomicBoolean();
+
     /**
      * Creates a new awaiter.
      *
@@ -103,14 +109,14 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
     }
 
     /**
-     * Additional filter for results.
+     * Additional filter for results. Filters combine: every filter added must accept the result.
      *
      * @param filter the filter predicate to apply
      * @return this awaiter for chaining
      */
     @NotNull
     public S filter(@NotNull Predicate<R> filter) {
-        this.filter = filter;
+        this.filter = this.filter.and(filter);
         return self();
     }
 
@@ -140,24 +146,29 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     /**
      * Start waiting.
+     * <p>
+     * Exactly one of {@code onResponse} and {@code onTimeout} runs. Exceptions thrown by either are logged.
+     *
+     * @throws IllegalStateException if {@code onResponse} is missing, if this awaiter was already started,
+     *                               or if the {@link Awaiters} has been shut down
      */
-    @SuppressWarnings("resource")
     public void start() {
         if (onResponse == null) {
             throw new IllegalStateException("onResponse handler is required");
         }
+        if (!started.compareAndSet(false, true)) {
+            throw new IllegalStateException("This awaiter was already started");
+        }
 
         AwaiterListener listener = new AwaiterListener();
-        awaiters.jda().addEventListener(listener);
-
-        ScheduledFuture<?> timeoutFuture = awaiters.scheduler().schedule(() -> {
-            awaiters.jda().removeEventListener(listener);
-            if (onTimeout != null) {
-                onTimeout.run();
-            }
-        }, timeout.toMillis(), TimeUnit.MILLISECONDS);
-
-        listener.setTimeoutFuture(timeoutFuture);
+        try {
+            // Schedule the timeout before listening, so a match can always cancel it.
+            listener.timeoutFuture = awaiters.scheduler()
+                    .schedule(listener::expire, timeout.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (RejectedExecutionException e) {
+            throw new IllegalStateException("Awaiters has been shut down", e);
+        }
+        awaiters.track(listener);
     }
 
     /**
@@ -214,8 +225,8 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
     }
 
     /**
-     * Called after a successful match, before the handler.
-     * Can be used for cleanup like deleting messages.
+     * Called after a successful match, once {@code onResponse} has run.
+     * Can be used for cleanup like deleting messages or disabling components.
      *
      * @param event the matched event
      */
@@ -225,15 +236,26 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
 
     private class AwaiterListener extends ListenerAdapter {
 
+        private final AtomicBoolean done = new AtomicBoolean();
         private volatile ScheduledFuture<?> timeoutFuture;
 
-        public void setTimeoutFuture(ScheduledFuture<?> future) {
-            this.timeoutFuture = future;
+        void expire() {
+            if (!done.compareAndSet(false, true)) {
+                return;
+            }
+            awaiters.untrack(this);
+            if (onTimeout != null) {
+                try {
+                    onTimeout.run();
+                } catch (RuntimeException e) {
+                    Interactions.logCallbackError("Awaiter onTimeout", e);
+                }
+            }
         }
 
         @Override
         public void onGenericEvent(@NotNull GenericEvent event) {
-            if (!getEventClass().isInstance(event)) {
+            if (done.get() || !getEventClass().isInstance(event)) {
                 return;
             }
 
@@ -258,15 +280,18 @@ public abstract class Awaiter<E extends GenericEvent, R, S extends Awaiter<E, R,
                 return;
             }
 
-            if (timeoutFuture != null) {
-                timeoutFuture.cancel(false);
+            if (!done.compareAndSet(false, true)) {
+                return;
             }
+            timeoutFuture.cancel(false);
+            awaiters.untrack(this);
 
-            awaiters.jda().removeEventListener(this);
-
+            try {
+                onResponse.accept(result);
+            } catch (RuntimeException e) {
+                Interactions.logCallbackError("Awaiter onResponse", e);
+            }
             onMatch(typedEvent);
-
-            onResponse.accept(result);
         }
     }
 }

@@ -128,8 +128,15 @@ public record ModalContext(
 
     /**
      * Acknowledge silently.
+     * <p>
+     * A modal opened from a component is acknowledged by deferring the edit of that message; a modal
+     * opened from a slash command has no message, so it is acknowledged with an ephemeral deferred reply.
      */
     public void acknowledge() {
-        event.deferEdit().queue();
+        if (event.getMessage() != null) {
+            event.deferEdit().queue();
+        } else {
+            event.deferReply(true).queue();
+        }
     }
 }

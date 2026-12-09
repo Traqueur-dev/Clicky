@@ -1,5 +1,6 @@
 package fr.traqueur.clicky.awaiters;
 
+import fr.traqueur.clicky.internal.Interactions;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -104,7 +105,7 @@ public class MessageAwaiter extends Awaiter<MessageReceivedEvent, Message, Messa
     @Override
     protected void onMatch(@NotNull MessageReceivedEvent event) {
         if (deleteResponse) {
-            event.getMessage().delete().queue(v -> {}, e -> {});
+            event.getMessage().delete().queue(null, Interactions.failure("deleting the awaited message"));
         }
     }
 }

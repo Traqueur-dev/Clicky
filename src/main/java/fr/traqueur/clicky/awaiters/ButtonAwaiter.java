@@ -1,6 +1,5 @@
 package fr.traqueur.clicky.awaiters;
 
-import net.dv8tion.jda.api.components.Component;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -19,21 +18,23 @@ import org.jetbrains.annotations.Nullable;
  * <pre>{@code
  * // Wait for any button click from a specific user
  * awaiters.button()
- *     .fromUser(user)
+ *     .from(user)
  *     .timeout(Duration.ofMinutes(5))
  *     .onTimeout(() -> channel.sendMessage("Time's up!").queue())
- *     .await(event -> {
+ *     .onResponse(event -> {
  *         event.reply("You clicked: " + event.getButton().getLabel()).queue();
- *     });
+ *     })
+ *     .start();
  *
  * // Wait for a specific button and disable all buttons after click
  * awaiters.button()
  *     .onMessage(message)
  *     .withId("confirm")
  *     .disableAllOnClick()
- *     .await(event -> {
+ *     .onResponse(event -> {
  *         // Handle confirmation
- *     });
+ *     })
+ *     .start();
  * }</pre>
  */
 public class ButtonAwaiter extends Awaiter<ButtonInteractionEvent, ButtonInteractionEvent, ButtonAwaiter> {
@@ -144,14 +145,9 @@ public class ButtonAwaiter extends Awaiter<ButtonInteractionEvent, ButtonInterac
     @Override
     protected void onMatch(@NotNull ButtonInteractionEvent event) {
         if (disableAllOnClick) {
-            event.editComponents(
-                    event.getMessage().getComponents().stream()
-                            .filter(c -> c.getType() == Component.Type.ACTION_ROW)
-                            .map(c -> c.asActionRow().asDisabled())
-                            .toList()
-            ).queue(v -> {}, e -> {});
+            ComponentEdits.disableAll(event);
         } else if (disableOnClick) {
-            event.editButton(event.getButton().asDisabled()).queue(v -> {}, e -> {});
+            ComponentEdits.disableUsed(event);
         }
     }
 }

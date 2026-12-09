@@ -1,6 +1,5 @@
 package fr.traqueur.clicky.awaiters;
 
-import net.dv8tion.jda.api.components.Component;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -19,22 +18,24 @@ import org.jetbrains.annotations.Nullable;
  * <pre>{@code
  * // Wait for any select menu interaction from a specific user
  * awaiters.select()
- *     .fromUser(user)
+ *     .from(user)
  *     .timeout(Duration.ofMinutes(5))
  *     .onTimeout(() -> channel.sendMessage("Selection timed out!").queue())
- *     .await(event -> {
+ *     .onResponse(event -> {
  *         List<String> selected = event.getValues();
  *         event.reply("You selected: " + String.join(", ", selected)).queue();
- *     });
+ *     })
+ *     .start();
  *
  * // Wait for a specific menu and disable components after selection
  * awaiters.select()
  *     .onMessage(message)
  *     .withId("role_select")
  *     .disableOnSelect()
- *     .await(event -> {
+ *     .onResponse(event -> {
  *         // Handle role selection
- *     });
+ *     })
+ *     .start();
  * }</pre>
  */
 public class SelectAwaiter extends Awaiter<StringSelectInteractionEvent, StringSelectInteractionEvent, SelectAwaiter> {
@@ -133,12 +134,7 @@ public class SelectAwaiter extends Awaiter<StringSelectInteractionEvent, StringS
     @Override
     protected void onMatch(@NotNull StringSelectInteractionEvent event) {
         if (disableOnSelect) {
-            event.editComponents(
-                event.getMessage().getComponents().stream()
-                    .filter(c -> c.getType() == Component.Type.ACTION_ROW)
-                    .map(c -> c.asActionRow().asDisabled())
-                    .toList()
-            ).queue(v -> {}, e -> {});
+            ComponentEdits.disableAll(event);
         }
     }
 }

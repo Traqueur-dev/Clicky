@@ -65,6 +65,22 @@ public class Clicky {
     private final Modals modals;
     private final Selects selects;
     private final Awaiters awaiters;
+    private final ListenerAdapter listener = new ListenerAdapter() {
+        @Override
+        public void onButtonInteraction(@NotNull ButtonInteractionEvent event) {
+            buttons.handle(event);
+        }
+
+        @Override
+        public void onModalInteraction(@NotNull ModalInteractionEvent event) {
+            modals.handle(event);
+        }
+
+        @Override
+        public void onStringSelectInteraction(@NotNull StringSelectInteractionEvent event) {
+            selects.handle(event);
+        }
+    };
 
     /**
      * Create a new Clicky instance.
@@ -81,7 +97,7 @@ public class Clicky {
         this.awaiters = new Awaiters(jda);
 
         // Auto-install listener
-        jda.addEventListener(asListener());
+        jda.addEventListener(listener);
     }
 
     /**
@@ -155,34 +171,36 @@ public class Clicky {
     }
 
     /**
-     * Get a combined listener for all interactions.
+     * Set the ephemeral messages sent when a component has expired or its handler throws,
+     * for buttons, panels, select menus and modals.
      *
-     * @return a ListenerAdapter that handles all interaction events
+     * @param messages the messages to use
+     * @return this instance for chaining
      */
     @NotNull
-    public ListenerAdapter asListener() {
-        return new ListenerAdapter() {
-            @Override
-            public void onButtonInteraction(@NotNull ButtonInteractionEvent event) {
-                buttons.handle(event);
-            }
-
-            @Override
-            public void onModalInteraction(@NotNull ModalInteractionEvent event) {
-                modals.handle(event);
-            }
-
-            @Override
-            public void onStringSelectInteraction(@NotNull StringSelectInteractionEvent event) {
-                selects.handle(event);
-            }
-        };
+    public Clicky messages(@NotNull InteractionMessages messages) {
+        buttons.messages(messages);
+        modals.messages(messages);
+        selects.messages(messages);
+        return this;
     }
 
     /**
-     * Shutdown and cleanup resources.
+     * The combined listener for all interactions. Always returns the same instance, which the
+     * constructor already registered on JDA: do not register it again, or every handler would run twice.
+     *
+     * @return the ListenerAdapter that handles all interaction events
+     */
+    @NotNull
+    public ListenerAdapter asListener() {
+        return listener;
+    }
+
+    /**
+     * Unregister the listener from JDA, unregister pending awaiters and stop the internal schedulers.
      */
     public void shutdown() {
+        jda.removeEventListener(listener);
         buttons.shutdown();
         awaiters.shutdown();
     }
