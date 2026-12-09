@@ -1,12 +1,12 @@
 package fr.traqueur.clicky.modals;
 
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.User;
+import fr.traqueur.clicky.InteractionContext;
+
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * Context passed to modal handlers.
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 public record ModalContext(
         @NotNull ModalInteractionEvent event,
         @NotNull ModalData data
-) {
+) implements InteractionContext<ModalInteractionEvent> {
 
     /**
      * Get a required field value.
@@ -38,7 +38,7 @@ public record ModalContext(
      * @return an Optional containing the field value, or empty if not found
      */
     @NotNull
-    public java.util.Optional<String> getOptional(@NotNull String fieldId) {
+    public Optional<String> getOptional(@NotNull String fieldId) {
         return data.getOptional(fieldId);
     }
 
@@ -65,38 +65,6 @@ public record ModalContext(
         return data.getInt(fieldId);
     }
 
-    // Raccourcis event
-
-    /**
-     * Get the user who submitted the modal.
-     *
-     * @return the user
-     */
-    @NotNull
-    public User user() {
-        return event.getUser();
-    }
-
-    /**
-     * Get the member who submitted the modal, if in a guild.
-     *
-     * @return the member, or null if in a private channel
-     */
-    @Nullable
-    public Member member() {
-        return event.getMember();
-    }
-
-    /**
-     * Get the guild where the modal was submitted, if applicable.
-     *
-     * @return the guild, or null if in a private channel
-     */
-    @Nullable
-    public Guild guild() {
-        return event.getGuild();
-    }
-
     /**
      * Get the channel where the modal was submitted.
      *
@@ -108,30 +76,12 @@ public record ModalContext(
     }
 
     /**
-     * Reply ephemerally.
-     *
-     * @param message the message to send
-     */
-    public void reply(@NotNull String message) {
-        event.reply(message).setEphemeral(true).queue();
-    }
-
-    /**
-     * Reply with ephemeral option.
-     *
-     * @param message the message to send
-     * @param ephemeral true to make the reply visible only to the user
-     */
-    public void reply(@NotNull String message, boolean ephemeral) {
-        event.reply(message).setEphemeral(ephemeral).queue();
-    }
-
-    /**
      * Acknowledge silently.
      * <p>
      * A modal opened from a component is acknowledged by deferring the edit of that message; a modal
      * opened from a slash command has no message, so it is acknowledged with an ephemeral deferred reply.
      */
+    @Override
     public void acknowledge() {
         if (event.getMessage() != null) {
             event.deferEdit().queue();

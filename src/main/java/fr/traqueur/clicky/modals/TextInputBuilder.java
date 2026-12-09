@@ -1,8 +1,10 @@
 package fr.traqueur.clicky.modals;
 
+import net.dv8tion.jda.api.components.label.Label;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fluent builder for text inputs in modals.
@@ -33,6 +35,7 @@ public class TextInputBuilder {
     private final TextInputStyle style;
 
     private boolean required = true;
+    private String description;
     private String placeholder;
     private String defaultValue;
     private Integer minLength;
@@ -160,6 +163,38 @@ public class TextInputBuilder {
         this.minLength = min;
         this.maxLength = max;
         return this;
+    }
+
+    /**
+     * Set the description shown under the label in the modal.
+     *
+     * @param description the description text
+     * @return this builder for chaining
+     */
+    @NotNull
+    public TextInputBuilder description(@NotNull String description) {
+        this.description = description;
+        return this;
+    }
+
+    /**
+     * Get the description of this input.
+     *
+     * @return the description, or null if none
+     */
+    @Nullable
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Build the labelled component placed in a modal (label, optional description, text input).
+     *
+     * @return the label component wrapping the text input
+     */
+    @NotNull
+    public Label toLabel() {
+        return Label.of(label, description, build());
     }
 
     /**

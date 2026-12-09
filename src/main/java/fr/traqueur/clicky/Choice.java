@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
  * Represents a choice in dialogs or panels.
  *
  * @param <T> the type of value this choice represents
- * @param emoji the emoji id for the button label
+ * @param emoji the emoji shown on the button: a Unicode emoji or a custom one ({@code <:name:id>}), or null
  * @param label the label display on the button
  * @param style the style use for the button
  * @param value the value associated with the choice
@@ -19,6 +19,21 @@ public record Choice<T>(
         @NotNull String label,
         @NotNull T value
 ) {
+
+    /**
+     * Validates the choice.
+     *
+     * @param style the style use for the button
+     * @param emoji the emoji shown on the button, or null
+     * @param label the label display on the button
+     * @param value the value associated with the choice
+     * @throws IllegalArgumentException if the label is blank
+     */
+    public Choice {
+        if (label.isBlank()) {
+            throw new IllegalArgumentException("Choice label must not be blank");
+        }
+    }
 
     /**
      * Get the full label (emoji + label if emoji present).

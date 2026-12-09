@@ -2,6 +2,7 @@ package fr.traqueur.clicky.selects;
 
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,11 @@ import java.util.function.Function;
  * @param <T> the type of values in this select menu
  */
 public class SelectMenuBuilder<T> {
+
+    /**
+     * Maximum number of options Discord allows in a select menu.
+     */
+    public static final int MAX_OPTIONS = 25;
 
     private final Selects selects;
     private final String id;
@@ -211,13 +217,11 @@ public class SelectMenuBuilder<T> {
      * @return this builder for chaining
      */
     @NotNull
-    @SuppressWarnings("unchecked")
     public SelectMenuBuilder<T> fromEnum(
-            @NotNull Class<? extends Enum<?>> enumClass,
+            @NotNull Class<? extends T> enumClass,
             @NotNull Function<T, String> labelMapper
     ) {
-        for (Enum<?> constant : enumClass.getEnumConstants()) {
-            T value = (T) constant;
+        for (T value : enumConstants(enumClass)) {
             options.add(SelectOption.of(labelMapper.apply(value), value));
         }
         return this;
@@ -232,14 +236,12 @@ public class SelectMenuBuilder<T> {
      * @return this builder for chaining
      */
     @NotNull
-    @SuppressWarnings("unchecked")
     public SelectMenuBuilder<T> fromEnum(
-            @NotNull Class<? extends Enum<?>> enumClass,
+            @NotNull Class<? extends T> enumClass,
             @NotNull Function<T, String> emojiMapper,
             @NotNull Function<T, String> labelMapper
     ) {
-        for (Enum<?> constant : enumClass.getEnumConstants()) {
-            T value = (T) constant;
+        for (T value : enumConstants(enumClass)) {
             options.add(SelectOption.withEmoji(
                     emojiMapper.apply(value),
                     labelMapper.apply(value),
@@ -260,16 +262,35 @@ public class SelectMenuBuilder<T> {
         if (options.isEmpty()) {
             throw new IllegalStateException("Select menu must have at least one option");
         }
+        if (options.size() > MAX_OPTIONS) {
+            throw new IllegalStateException("Select menu has " + options.size() + " options, Discord allows " + MAX_OPTIONS);
+        }
         if (deserializer == null) {
             throw new IllegalStateException("Deserializer must be set via codec() before building");
         }
 
         int actualMaxValues = maxValues == -1 ? options.size() : maxValues;
+        if (minValues < 0 || actualMaxValues < 1 || minValues > actualMaxValues || actualMaxValues > options.size()) {
+            throw new IllegalStateException("Invalid selection range " + minValues + ".." + actualMaxValues
+                    + " for " + options.size() + " options (need 0 <= min <= max <= options, max >= 1)");
+        }
 
-        // Register handler
+        BuiltSelectMenu<T> menu = new BuiltSelectMenu<>(id, placeholder, minValues, actualMaxValues, disabled,
+                List.copyOf(options), serializer);
+        menu.toMenu(); // fail now, not when sending, if JDA rejects it (lengths, duplicate values...)
+
+        // Register handler only once the menu is known to be valid
         selects.registerHandler(id, handler, deserializer);
 
-        return new BuiltSelectMenu<>(id, placeholder, minValues, actualMaxValues, disabled, options, serializer);
+        return menu;
+    }
+
+    private static <T> T[] enumConstants(Class<? extends T> enumClass) {
+        T[] constants = enumClass.getEnumConstants();
+        if (constants == null) {
+            throw new IllegalArgumentException(enumClass.getName() + " is not an enum");
+        }
+        return constants;
     }
 
     /**
@@ -286,7 +307,7 @@ public class SelectMenuBuilder<T> {
      */
     public record BuiltSelectMenu<T>(
             @NotNull String id,
-            @org.jetbrains.annotations.Nullable String placeholder,
+            @Nullable String placeholder,
             int minValues,
             int maxValues,
             boolean disabled,
@@ -310,19 +331,7 @@ public class SelectMenuBuilder<T> {
             }
 
             for (SelectOption<T> option : options) {
-                net.dv8tion.jda.api.components.selections.SelectOption jdaOption = net.dv8tion.jda.api.components.selections.SelectOption.of(option.label(), serializer.apply(option.value()));
-
-                if (option.description() != null) {
-                    jdaOption = jdaOption.withDescription(option.description());
-                }
-                if (option.getEmoji() != null) {
-                    jdaOption = jdaOption.withEmoji(option.getEmoji());
-                }
-                if (option.isDefault()) {
-                    jdaOption = jdaOption.withDefault(true);
-                }
-
-                builder.addOptions(jdaOption);
+                builder.addOptions(option.toJda(serializer.apply(option.value())));
             }
 
             return builder.build();

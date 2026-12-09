@@ -4,6 +4,7 @@ import fr.traqueur.clicky.Choice;
 import fr.traqueur.clicky.buttons.Buttons;
 import fr.traqueur.clicky.buttons.OneShotGroup;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +17,13 @@ import java.util.function.Consumer;
  */
 public class Dialogs {
 
+    /**
+     * Maximum number of buttons Discord allows in one action row.
+     */
+    public static final int MAX_CHOICES = 5;
+
     private final Buttons buttons;
+    private volatile DialogTexts texts = DialogTexts.defaults();
 
     /**
      * Creates a new Dialogs factory.
@@ -25,6 +32,28 @@ public class Dialogs {
      */
     public Dialogs(@NotNull Buttons buttons) {
         this.buttons = buttons;
+    }
+
+    /**
+     * Replace the default texts (cancel label, cancelled message, danger warning…).
+     *
+     * @param texts the texts to use
+     * @return this factory for chaining
+     */
+    @NotNull
+    public Dialogs texts(@NotNull DialogTexts texts) {
+        this.texts = texts;
+        return this;
+    }
+
+    /**
+     * The texts currently used.
+     *
+     * @return the texts
+     */
+    @NotNull
+    public DialogTexts texts() {
+        return texts;
     }
 
     /**
@@ -44,7 +73,7 @@ public class Dialogs {
         OneShotGroup group = buttons.group(timeout);
         return ActionRow.of(
                 group.confirm(confirmLabel, onConfirm),
-                group.cancel("Annuler")
+                cancelButton(group)
         );
     }
 
@@ -67,7 +96,7 @@ public class Dialogs {
         OneShotGroup group = buttons.group(timeout);
         return ActionRow.of(
                 group.confirm(confirmLabel, onConfirm),
-                group.cancel(cancelLabel)
+                group.cancel(cancelLabel, texts.cancelledMessage())
         );
     }
 
@@ -114,11 +143,11 @@ public class Dialogs {
         return ActionRow.of(
                 group.destructive("⚠ " + actionLabel, event -> {
                     // Second confirmation
-                    event.editMessage("**Êtes-vous vraiment sûr ?** Cette action est irréversible.")
+                    event.editMessage(texts.dangerWarning())
                             .setComponents(secondConfirm(timeout, onConfirm))
                             .queue();
                 }),
-                group.cancel("Annuler")
+                cancelButton(group)
         );
     }
 
@@ -145,16 +174,34 @@ public class Dialogs {
                             .setComponents(secondConfirm(timeout, onConfirm))
                             .queue();
                 }),
-                group.cancel("Annuler")
+                cancelButton(group)
         );
     }
 
     private ActionRow secondConfirm(Duration timeout, Consumer<ButtonInteractionEvent> onConfirm) {
+        DialogTexts current = texts;
         OneShotGroup group = buttons.group(timeout);
         return ActionRow.of(
-                group.destructive("Confirmer définitivement", onConfirm),
-                group.cancel("Non, annuler")
+                group.destructive(current.dangerConfirmLabel(), onConfirm),
+                group.cancel(current.dangerCancelLabel(), current.cancelledMessage())
         );
+    }
+
+    private Button cancelButton(OneShotGroup group) {
+        DialogTexts current = texts;
+        return group.cancel(current.cancelLabel(), current.cancelledMessage());
+    }
+
+    private static <T> Button choiceButton(OneShotGroup group, Choice<T> choice, Consumer<ButtonInteractionEvent> handler) {
+        return choice.emoji() == null
+                ? group.add(choice.style(), choice.label(), handler)
+                : group.add(choice.style(), choice.emoji(), choice.label(), handler);
+    }
+
+    private static void checkChoiceCount(int count) {
+        if (count == 0 || count > MAX_CHOICES) {
+            throw new IllegalArgumentException("A choices dialog needs 1 to " + MAX_CHOICES + " choices, got " + count);
+        }
     }
 
     /**
@@ -165,6 +212,7 @@ public class Dialogs {
      * @param onChoice the handler called with the selected value
      * @param choices the available choices
      * @return an action row containing the choice buttons
+     * @throws IllegalArgumentException if there are no choices or more than {@value #MAX_CHOICES}
      */
     @NotNull
     @SafeVarargs
@@ -173,12 +221,15 @@ public class Dialogs {
             @NotNull Consumer<T> onChoice,
             @NotNull Choice<T>... choices
     ) {
+        checkChoiceCount(choices.length);
         OneShotGroup group = buttons.group(timeout);
         return ActionRow.of(
                 Arrays.stream(choices)
-                        .map(c -> group.add(c.style(), c.fullLabel(), event -> {
+                        .map(c -> choiceButton(group, c, event -> {
                             onChoice.accept(c.value());
-                            event.deferEdit().queue();
+                            if (!event.isAcknowledged()) {
+                                event.deferEdit().queue();
+                            }
                         }))
                         .toList()
         );
@@ -192,6 +243,7 @@ public class Dialogs {
      * @param onChoice the handler called with the event and selected value
      * @param choices the available choices
      * @return an action row containing the choice buttons
+     * @throws IllegalArgumentException if there are no choices or more than {@value #MAX_CHOICES}
      */
     @NotNull
     @SafeVarargs
@@ -200,12 +252,11 @@ public class Dialogs {
             @NotNull ChoiceHandler<T> onChoice,
             @NotNull Choice<T>... choices
     ) {
+        checkChoiceCount(choices.length);
         OneShotGroup group = buttons.group(timeout);
         return ActionRow.of(
                 Arrays.stream(choices)
-                        .map(c -> group.add(c.style(), c.fullLabel(), event -> {
-                            onChoice.accept(event, c.value());
-                        }))
+                        .map(c -> choiceButton(group, c, event -> onChoice.accept(event, c.value())))
                         .toList()
         );
     }

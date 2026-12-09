@@ -20,7 +20,7 @@ import java.util.function.Function;
  * <p>
  * Example usage:
  * <pre>{@code
- * Panel<GameMode> panel = panels.create("mode_select", ctx -> {
+ * Panel<GameMode> panel = panels.<GameMode>choices("mode_select", ctx -> {
  *     // Handle selection
  *     ctx.reply("You selected: " + ctx.value());
  * })
@@ -47,6 +47,16 @@ public record Panel<T>(
 ) {
 
     /**
+     * Maximum buttons per action row.
+     */
+    public static final int BUTTONS_PER_ROW = 5;
+
+    /**
+     * Maximum buttons in a message: 5 action rows of 5 buttons.
+     */
+    public static final int MAX_BUTTONS = 25;
+
+    /**
      * Convert all buttons into a single action row.
      * <p>
      * Note: Discord limits action rows to 5 buttons maximum. If this panel has more
@@ -57,6 +67,10 @@ public record Panel<T>(
      */
     @NotNull
     public ActionRow toActionRow() {
+        if (choices.size() > BUTTONS_PER_ROW) {
+            throw new IllegalArgumentException("An action row holds at most " + BUTTONS_PER_ROW
+                    + " buttons, this panel has " + choices.size() + ": use toActionRows()");
+        }
         return ActionRow.of(toButtons());
     }
 
@@ -73,8 +87,8 @@ public record Panel<T>(
         List<ActionRow> rows = new ArrayList<>();
         List<Button> buttons = toButtons();
 
-        for (int i = 0; i < buttons.size(); i += 5) {
-            int end = Math.min(i + 5, buttons.size());
+        for (int i = 0; i < buttons.size(); i += BUTTONS_PER_ROW) {
+            int end = Math.min(i + BUTTONS_PER_ROW, buttons.size());
             rows.add(ActionRow.of(buttons.subList(i, end)));
         }
 

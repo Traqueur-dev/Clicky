@@ -110,7 +110,7 @@ class ModalBuilderTest {
     void shortText_withDescription() {
         ModalBuilder.BuiltModal builtModal = modals.create("test", ctx -> {})
                 .title("Test")
-                .shortText("email", "Email", "Your contact email")
+                .shortText("email", "Email", b -> b.description("Your contact email"))
                 .build();
 
         Modal modal = builtModal.toModal();
@@ -126,8 +126,7 @@ class ModalBuilderTest {
                 .shortText("field", "Field")
                 .build();
 
-        // Le handler est enregistré, on ne peut pas le tester directement sans mock
-        // mais on vérifie que ça ne throw pas
+        // Registering must not throw; dispatch is covered by ModalsTest
         assertNotNull(modals.asListener());
     }
 
@@ -140,6 +139,6 @@ class ModalBuilderTest {
                 .paragraph("field3", "Field 3")
                 .build();
 
-        assertEquals(3, builtModal.fields().size());
+        assertEquals(3, builtModal.toModal().getComponents().size());
     }
 }

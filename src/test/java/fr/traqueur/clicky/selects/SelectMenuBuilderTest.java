@@ -57,6 +57,7 @@ class SelectMenuBuilderTest {
         SelectMenuBuilder.BuiltSelectMenu<String> menu = selects.<String>create("test", ctx -> {})
                 .codec(s -> s, s -> s)
                 .minValues(2)
+                .maxValues(3)
                 .option("A", "a")
                 .option("B", "b")
                 .option("C", "c")

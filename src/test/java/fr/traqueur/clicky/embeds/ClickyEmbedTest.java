@@ -56,7 +56,7 @@ class ClickyEmbedTest {
     @Test
     void description_withFormatting() {
         MessageEmbed embed = ClickyEmbed.create()
-                .description("Count: %d", 42)
+                .descriptionFormat("Count: %d", 42)
                 .build();
 
         assertEquals("Count: 42", embed.getDescription());

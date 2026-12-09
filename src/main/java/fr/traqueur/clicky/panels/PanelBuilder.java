@@ -21,7 +21,7 @@ import java.util.function.Function;
  * <pre>{@code
  * enum Difficulty { EASY, NORMAL, HARD }
  *
- * Panel<Difficulty> panel = panels.create("difficulty", ctx -> {
+ * Panel<Difficulty> panel = panels.<Difficulty>choices("difficulty", ctx -> {
  *     ctx.reply("Difficulty set to: " + ctx.value());
  * })
  * .codec(Difficulty::name, Difficulty::valueOf)
@@ -31,7 +31,7 @@ import java.util.function.Function;
  * .build();
  *
  * // Or generate from enum automatically
- * Panel<Difficulty> autoPanel = panels.create("difficulty", handler)
+ * Panel<Difficulty> autoPanel = panels.<Difficulty>choices("difficulty", handler)
  *     .codec(Difficulty::name, Difficulty::valueOf)
  *     .fromEnum(Difficulty.class, d -> d.name().toLowerCase())
  *     .build();
@@ -87,7 +87,7 @@ public class PanelBuilder<T> {
     }
 
     /**
-     * Add a choice with default style (SECONDARY).
+     * Add a choice with the default style (PRIMARY).
      *
      * @param label the button label
      * @param value the value associated with this choice
@@ -153,13 +153,11 @@ public class PanelBuilder<T> {
      * @return this builder for chaining
      */
     @NotNull
-    @SuppressWarnings("unchecked")
     public PanelBuilder<T> fromEnum(
-            @NotNull Class<? extends Enum<?>> enumClass,
+            @NotNull Class<? extends T> enumClass,
             @NotNull Function<T, String> labelMapper
     ) {
-        for (Enum<?> constant : enumClass.getEnumConstants()) {
-            T value = (T) constant;
+        for (T value : enumConstants(enumClass)) {
             choices.add(Choice.of(labelMapper.apply(value), value));
         }
         return this;
@@ -174,14 +172,12 @@ public class PanelBuilder<T> {
      * @return this builder for chaining
      */
     @NotNull
-    @SuppressWarnings("unchecked")
     public PanelBuilder<T> fromEnum(
-            @NotNull Class<? extends Enum<?>> enumClass,
+            @NotNull Class<? extends T> enumClass,
             @NotNull Function<T, String> emojiMapper,
             @NotNull Function<T, String> labelMapper
     ) {
-        for (Enum<?> constant : enumClass.getEnumConstants()) {
-            T value = (T) constant;
+        for (T value : enumConstants(enumClass)) {
             choices.add(Choice.of(emojiMapper.apply(value), labelMapper.apply(value), value));
         }
         return this;
@@ -198,6 +194,15 @@ public class PanelBuilder<T> {
         if (deserializer == null) {
             throw new IllegalStateException("Deserializer must be set via codec() before building");
         }
+        if (choices.isEmpty()) {
+            throw new IllegalStateException("A panel needs at least one choice");
+        }
+        if (choices.size() > Panel.MAX_BUTTONS) {
+            throw new IllegalStateException("A panel can hold at most " + Panel.MAX_BUTTONS
+                    + " buttons (5 rows of 5), got " + choices.size());
+        }
+        Panel<T> panel = new Panel<>(handlerId, List.copyOf(choices), serializer);
+        panel.toButtons(); // fail now, not when sending, if an ID is too long or a label invalid
 
         // Register the handler
         Function<String, T> decode = deserializer;
@@ -207,6 +212,14 @@ public class PanelBuilder<T> {
             handler.accept(new PanelContext<>(event, value, data));
         });
 
-        return new Panel<>(handlerId, List.copyOf(choices), serializer);
+        return panel;
+    }
+
+    private static <T> T[] enumConstants(Class<? extends T> enumClass) {
+        T[] constants = enumClass.getEnumConstants();
+        if (constants == null) {
+            throw new IllegalArgumentException(enumClass.getName() + " is not an enum");
+        }
+        return constants;
     }
 }

@@ -148,6 +148,6 @@ public class ModalData {
      */
     @NotNull
     public Set<String> fieldIds() {
-        return values.keySet();
+        return Set.copyOf(values.keySet());
     }
 }

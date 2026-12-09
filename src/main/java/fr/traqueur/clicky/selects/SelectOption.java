@@ -45,6 +45,43 @@ public record SelectOption<T>(
 ) {
 
     /**
+     * Validates the option.
+     *
+     * @param label       the display label for this option
+     * @param description the optional description shown below the label
+     * @param emoji       the optional emoji displayed with this option
+     * @param value       the typed value associated with this option
+     * @param isDefault   whether this option should be selected by default
+     * @throws IllegalArgumentException if the label is blank
+     */
+    public SelectOption {
+        if (label.isBlank()) {
+            throw new IllegalArgumentException("Select option label must not be blank");
+        }
+    }
+
+    /**
+     * Convert to the JDA select option, using the given serialized value.
+     *
+     * @param serializedValue the value sent back by Discord when this option is selected
+     * @return the JDA option
+     */
+    @NotNull
+    public net.dv8tion.jda.api.components.selections.SelectOption toJda(@NotNull String serializedValue) {
+        net.dv8tion.jda.api.components.selections.SelectOption option =
+                net.dv8tion.jda.api.components.selections.SelectOption.of(label, serializedValue)
+                        .withDefault(isDefault);
+        if (description != null) {
+            option = option.withDescription(description);
+        }
+        Emoji parsed = getEmoji();
+        if (parsed != null) {
+            option = option.withEmoji(parsed);
+        }
+        return option;
+    }
+
+    /**
      * Create a simple select option with just a label and value.
      *
      * @param <T>   the type of value
@@ -150,6 +187,6 @@ public record SelectOption<T>(
      */
     @Nullable
     public Emoji getEmoji() {
-        return emoji != null ? Emoji.fromUnicode(emoji) : null;
+        return emoji != null ? Emoji.fromFormatted(emoji) : null;
     }
 }

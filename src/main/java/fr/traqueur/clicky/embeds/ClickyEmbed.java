@@ -119,7 +119,7 @@ public class ClickyEmbed {
      * @return this ClickyEmbed instance for chaining
      */
     @NotNull
-    public ClickyEmbed description(@NotNull String format, @NotNull Object... args) {
+    public ClickyEmbed descriptionFormat(@NotNull String format, @NotNull Object... args) {
         builder.setDescription(String.format(format, args));
         return this;
     }
@@ -163,15 +163,14 @@ public class ClickyEmbed {
     }
 
     /**
-     * Color from hex string (with or without #).
+     * Color from hex string ({@code #RRGGBB}, {@code #RGB}, with or without {@code #}).
      *
      * @param hex the hex color string (e.g., "#FF5733" or "FF5733")
      * @return this ClickyEmbed instance for chaining
      */
     @NotNull
     public ClickyEmbed color(@NotNull String hex) {
-        String cleanHex = hex.startsWith("#") ? hex.substring(1) : hex;
-        builder.setColor(Integer.parseInt(cleanHex, 16));
+        builder.setColor(Colors.parseHex(hex));
         return this;
     }
 
@@ -184,7 +183,7 @@ public class ClickyEmbed {
      */
     @NotNull
     public ClickyEmbed colorSuccess() {
-        return color(0x57F287);
+        return color(Colors.SUCCESS);
     }
 
     /**
@@ -194,7 +193,7 @@ public class ClickyEmbed {
      */
     @NotNull
     public ClickyEmbed colorError() {
-        return color(0xED4245);
+        return color(Colors.ERROR);
     }
 
     /**
@@ -204,7 +203,7 @@ public class ClickyEmbed {
      */
     @NotNull
     public ClickyEmbed colorWarning() {
-        return color(0xFEE75C);
+        return color(Colors.WARNING);
     }
 
     /**
@@ -214,7 +213,7 @@ public class ClickyEmbed {
      */
     @NotNull
     public ClickyEmbed colorInfo() {
-        return color(0x5865F2);
+        return color(Colors.INFO);
     }
 
     // ===== Fields =====

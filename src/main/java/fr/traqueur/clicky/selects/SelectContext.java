@@ -1,12 +1,10 @@
 package fr.traqueur.clicky.selects;
 
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.User;
+import fr.traqueur.clicky.InteractionContext;
+
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -38,7 +36,7 @@ import java.util.List;
 public record SelectContext<T>(
         @NotNull StringSelectInteractionEvent event,
         @NotNull List<T> values
-) {
+) implements InteractionContext<StringSelectInteractionEvent> {
 
     /**
      * Get the first (or only) selected value.
@@ -74,38 +72,6 @@ public record SelectContext<T>(
         return values.size();
     }
 
-    // Event shortcuts
-
-    /**
-     * Get the user who made the selection.
-     *
-     * @return the user who interacted with the select menu
-     */
-    @NotNull
-    public User user() {
-        return event.getUser();
-    }
-
-    /**
-     * Get the member who made the selection, if in a guild.
-     *
-     * @return the member who interacted, or null if in a private channel
-     */
-    @Nullable
-    public Member member() {
-        return event.getMember();
-    }
-
-    /**
-     * Get the guild where the selection was made, if applicable.
-     *
-     * @return the guild, or null if in a private channel
-     */
-    @Nullable
-    public Guild guild() {
-        return event.getGuild();
-    }
-
     /**
      * Get the channel where the selection was made.
      *
@@ -117,30 +83,12 @@ public record SelectContext<T>(
     }
 
     /**
-     * Reply ephemerally (only visible to the user who selected).
-     *
-     * @param message the message to send
-     */
-    public void reply(@NotNull String message) {
-        event.reply(message).setEphemeral(true).queue();
-    }
-
-    /**
-     * Reply with ephemeral option.
-     *
-     * @param message   the message to send
-     * @param ephemeral true to make the reply visible only to the user, false to make it public
-     */
-    public void reply(@NotNull String message, boolean ephemeral) {
-        event.reply(message).setEphemeral(ephemeral).queue();
-    }
-
-    /**
      * Acknowledge the interaction silently without sending a response.
      * <p>
      * This defers the interaction edit, preventing the "interaction failed" error
      * while allowing you to edit the message later.
      */
+    @Override
     public void acknowledge() {
         event.deferEdit().queue();
     }

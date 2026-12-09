@@ -49,7 +49,7 @@ public class EmbedTemplate {
      */
     @NotNull
     public static EmbedTemplate success() {
-        return builder().color(0x57F287).build();
+        return builder().color(Colors.SUCCESS).build();
     }
 
     /**
@@ -59,7 +59,7 @@ public class EmbedTemplate {
      */
     @NotNull
     public static EmbedTemplate error() {
-        return builder().color(0xED4245).build();
+        return builder().color(Colors.ERROR).build();
     }
 
     /**
@@ -69,7 +69,7 @@ public class EmbedTemplate {
      */
     @NotNull
     public static EmbedTemplate warning() {
-        return builder().color(0xFEE75C).build();
+        return builder().color(Colors.WARNING).build();
     }
 
     /**
@@ -79,7 +79,7 @@ public class EmbedTemplate {
      */
     @NotNull
     public static EmbedTemplate info() {
-        return builder().color(0x5865F2).build();
+        return builder().color(Colors.INFO).build();
     }
 
     /**
@@ -190,13 +190,12 @@ public class EmbedTemplate {
         /**
          * Set the embed color from a hex string.
          *
-         * @param hex the hex color string (with or without '#' prefix)
+         * @param hex the hex color string ({@code #RRGGBB} or {@code #RGB}, with or without {@code #})
          * @return this builder for chaining
          */
         @NotNull
         public Builder color(@NotNull String hex) {
-            String cleanHex = hex.startsWith("#") ? hex.substring(1) : hex;
-            this.color = new Color(Integer.parseInt(cleanHex, 16));
+            this.color = new Color(Colors.parseHex(hex));
             return this;
         }
 

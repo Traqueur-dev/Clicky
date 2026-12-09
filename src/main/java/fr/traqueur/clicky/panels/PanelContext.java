@@ -1,13 +1,11 @@
 package fr.traqueur.clicky.panels;
 
+import fr.traqueur.clicky.InteractionContext;
+
 import fr.traqueur.clicky.buttons.ButtonData;
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Context passed to panel handlers when a button is clicked.
@@ -17,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Example usage:
  * <pre>{@code
- * panels.create("settings", ctx -> {
+ * panels.<Setting>choices("settings", ctx -> {
  *     Setting selected = ctx.value();
  *     User clicker = ctx.user();
  *
@@ -33,39 +31,8 @@ import org.jetbrains.annotations.Nullable;
  * @param value   the typed value that was selected
  * @param rawData the raw button data containing all ID parts
  */
-public record PanelContext<T>(ButtonInteractionEvent event, T value, ButtonData rawData) {
-
-    // Useful shortcuts
-
-    /**
-     * Get the user who clicked the button.
-     *
-     * @return the user who interacted with the button
-     */
-    @NotNull
-    public User user() {
-        return event.getUser();
-    }
-
-    /**
-     * Get the member who clicked the button, if in a guild.
-     *
-     * @return the member who interacted, or null if in a private channel
-     */
-    @Nullable
-    public Member member() {
-        return event.getMember();
-    }
-
-    /**
-     * Get the guild where the button was clicked, if applicable.
-     *
-     * @return the guild, or null if in a private channel
-     */
-    @Nullable
-    public Guild guild() {
-        return event.getGuild();
-    }
+public record PanelContext<T>(@NotNull ButtonInteractionEvent event, @NotNull T value, @NotNull ButtonData rawData)
+        implements InteractionContext<ButtonInteractionEvent> {
 
     /**
      * Get the channel where the button was clicked.
@@ -78,30 +45,12 @@ public record PanelContext<T>(ButtonInteractionEvent event, T value, ButtonData 
     }
 
     /**
-     * Reply ephemerally (only visible to the user who clicked).
-     *
-     * @param message the message to send
-     */
-    public void reply(@NotNull String message) {
-        event.reply(message).setEphemeral(true).queue();
-    }
-
-    /**
-     * Reply with ephemeral option.
-     *
-     * @param message   the message to send
-     * @param ephemeral true to make the reply visible only to the user, false to make it public
-     */
-    public void reply(@NotNull String message, boolean ephemeral) {
-        event.reply(message).setEphemeral(ephemeral).queue();
-    }
-
-    /**
      * Acknowledge the interaction silently without sending a response.
      * <p>
      * This defers the interaction edit, preventing the "interaction failed" error
      * while allowing you to edit the message later.
      */
+    @Override
     public void acknowledge() {
         event.deferEdit().queue();
     }
